@@ -17,6 +17,8 @@ const notoTc = Noto_Sans_TC({
   display: 'swap',
 });
 
+const adsenseId = process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID;
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
@@ -25,6 +27,7 @@ export const metadata: Metadata = {
   },
   description:
     '透過 36 題 iEA 認知能動性心理測驗（知識建構 E × 探究調控 R），解鎖你的專屬像素人格與深度分析報告。',
+  other: adsenseId ? { 'google-adsense-account': adsenseId } : undefined,
 };
 
 export default function RootLayout({
@@ -34,6 +37,15 @@ export default function RootLayout({
 }) {
   return (
     <html lang="zh-Hant-TW" className={`${jakarta.variable} ${notoTc.variable}`}>
+      <head>
+        {adsenseId ? (
+          <script
+            async
+            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseId}`}
+            crossOrigin="anonymous"
+          />
+        ) : null}
+      </head>
       <body>{children}</body>
     </html>
   );

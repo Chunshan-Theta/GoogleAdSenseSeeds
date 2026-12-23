@@ -209,7 +209,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     },
     howItWorks: {
       title: '三步驟解鎖你的認知人格',
-      subtitle: '像做一場輕鬆的 MBTI 對話，用約 5 分鐘認識自己在資訊與 AI 時代的思考節奏。',
+      subtitle: '以清楚直覺的結構化量表，用約 5 分鐘認識自己在資訊與 AI 時代的思考節奏。',
       steps: [
         {
           title: '直覺作答 36 題',
@@ -423,7 +423,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     },
     howItWorks: {
       title: 'Unlock Your Profile in 3 Steps',
-      subtitle: 'A smooth MBTI-style flow that takes about 5 minutes to reveal how you think and collaborate in the AI era.',
+      subtitle: 'A clear, structured research assessment that takes about 5 minutes to reveal how you think and collaborate in the AI era.',
       steps: [
         {
           title: 'Answer 36 Quick Items',

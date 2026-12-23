@@ -5,7 +5,7 @@ export async function GET() {
   const lines = [
     '# iEA Persona — Individual Epistemic Agency Personality Test (iEA 個人認知能動性測驗)',
     '',
-    '> An MBTI-style bilingual (Traditional Chinese & English) psychological assessment with 9 custom pixel art archetypes based on the 36-item Individual Epistemic Agency (iEA) dual-axis framework.',
+    '> A bilingual (Traditional Chinese & English) research-based psychological assessment with 9 custom pixel art archetypes built on the 36-item Individual Epistemic Agency (iEA) dual-axis framework.',
     '',
     '## Key Pages',
     `- [Home (zh-TW)](${SITE_URL}/): Overview of the iEA dual-axis framework and 9 pixel personas.`,

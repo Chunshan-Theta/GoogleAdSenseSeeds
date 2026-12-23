@@ -700,7 +700,7 @@ button, input, select, textarea {
   font-size: 0.95rem;
 }
 
-/* ── Quiz Experience (16Personalities Inspired) ────────────── */
+/* ── Quiz Experience ───────────────────────────────────────── */
 .quiz-hero {
   padding: 40px 0 28px;
   background: linear-gradient(180deg, var(--primary-soft) 0%, var(--bg) 100%);

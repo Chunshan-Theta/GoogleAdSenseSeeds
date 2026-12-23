@@ -7,6 +7,7 @@ export interface Dictionary {
     home: string;
     quiz: string;
     types: string;
+    history: string;
     admin: string;
     startTest: string;
     switchLang: string;
@@ -162,6 +163,30 @@ export interface Dictionary {
     close: string;
     deleteBtn: string;
   };
+  history: {
+    pageTitle: string;
+    pageDesc: string;
+    loginTitle: string;
+    loginSubtitle: string;
+    emailLabel: string;
+    emailPlaceholder: string;
+    submitBtn: string;
+    submitting: string;
+    errorEmail: string;
+    errorServer: string;
+    switchEmail: string;
+    totalTests: string;
+    latestType: string;
+    eTrend: string;
+    rTrend: string;
+    trendTitle: string;
+    timelineTitle: string;
+    viewReport: string;
+    noHistoryTitle: string;
+    noHistoryDesc: string;
+    takeQuizBtn: string;
+    latestBadge: string;
+  };
   footer: {
     tagline: string;
     rights: string;
@@ -180,6 +205,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       home: '首頁',
       quiz: '開始測驗',
       types: '九大人格',
+      history: '我的紀錄',
       admin: '後台管理',
       startTest: '免費測驗',
       switchLang: 'English',
@@ -378,6 +404,30 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       close: '關閉',
       deleteBtn: '刪除',
     },
+    history: {
+      pageTitle: '我的測驗紀錄｜iEA 人格圖鑑',
+      pageDesc: '輸入電子信箱即可查看你在不同時期完成的所有 iEA 個人認知能動性測驗紀錄與變化趨勢。',
+      loginTitle: '查詢我的歷史測驗',
+      loginSubtitle: '無需密碼或驗證，只要輸入你填寫測驗時使用的電子信箱，就能回顧不同時期的作答結果與變化。',
+      emailLabel: '電子信箱（Email）',
+      emailPlaceholder: 'you@example.com',
+      submitBtn: '查看我的紀錄',
+      submitting: '查詢中...',
+      errorEmail: '請輸入有效的電子信箱格式。',
+      errorServer: '查詢失敗，請稍後再試。',
+      switchEmail: '切換信箱',
+      totalTests: '累計測驗次數',
+      latestType: '最新人格類型',
+      eTrend: 'E 軸變化',
+      rTrend: 'R 軸變化',
+      trendTitle: '不同時期分數變化趨勢（E / R）',
+      timelineTitle: '歷次測驗紀錄',
+      viewReport: '查看完整報告',
+      noHistoryTitle: '找不到這個信箱的紀錄',
+      noHistoryDesc: '目前沒有以此信箱提交的問卷紀錄，你可以立即完成一次測驗開始追蹤自己的認知能動性變化。',
+      takeQuizBtn: '開始測驗',
+      latestBadge: '最新',
+    },
     footer: {
       tagline: '認識你在資訊與 AI 時代的認知能動性風格，找到最適合的思考與協作位置。',
       rights: '© 2026 iEA 人格圖鑑. All rights reserved.',
@@ -394,6 +444,7 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       home: 'Home',
       quiz: 'Take Quiz',
       types: '9 Types',
+      history: 'My History',
       admin: 'Admin',
       startTest: 'Start Quiz',
       switchLang: '繁體中文',
@@ -591,6 +642,30 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
       detailsTitle: 'Response Details',
       close: 'Close',
       deleteBtn: 'Delete',
+    },
+    history: {
+      pageTitle: 'My History | iEA Persona',
+      pageDesc: 'Enter your email address to view all your past iEA Cognitive Agency assessments and longitudinal score changes.',
+      loginTitle: 'View My Past Assessments',
+      loginSubtitle: 'No password or verification needed—just enter the email address you used during the test to revisit all your results over time.',
+      emailLabel: 'Email Address',
+      emailPlaceholder: 'you@example.com',
+      submitBtn: 'View My History',
+      submitting: 'Loading...',
+      errorEmail: 'Please enter a valid email address.',
+      errorServer: 'Unable to load history. Please try again.',
+      switchEmail: 'Switch Email',
+      totalTests: 'Total Attempts',
+      latestType: 'Latest Type',
+      eTrend: 'E Score Change',
+      rTrend: 'R Score Change',
+      trendTitle: 'Longitudinal E / R Score Trend',
+      timelineTitle: 'Assessment Timeline',
+      viewReport: 'View Full Report',
+      noHistoryTitle: 'No Records Found for This Email',
+      noHistoryDesc: 'No assessments have been submitted with this email yet. Take the quiz now to start tracking how your cognitive agency evolves.',
+      takeQuizBtn: 'Take the Quiz',
+      latestBadge: 'Latest',
     },
     footer: {
       tagline: 'Understand your cognitive agency style in the AI era and find where your mind thrives best.',

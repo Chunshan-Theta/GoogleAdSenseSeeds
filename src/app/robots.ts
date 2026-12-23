@@ -7,12 +7,12 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/admin', '/en/admin', '/api/admin', '/result/', '/en/result/'],
+        disallow: ['/admin', '/en/admin', '/api/admin', '/result/', '/en/result/', '/history', '/en/history'],
       },
       {
         userAgent: ['GPTBot', 'ClaudeBot', 'PerplexityBot', 'Google-Extended'],
         allow: ['/', '/en', '/types', '/en/types', '/llms.txt', '/llms-full.txt'],
-        disallow: ['/admin', '/en/admin', '/api/admin', '/result/', '/en/result/'],
+        disallow: ['/admin', '/en/admin', '/api/admin', '/result/', '/en/result/', '/history', '/en/history'],
       },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,

@@ -30,6 +30,9 @@ export function SiteFooter({ locale }: SiteFooterProps) {
             <Link href={localePath(locale, '/types')} className="footer-link">
               {t.nav.types}
             </Link>
+            <Link href={localePath(locale, '/history')} className="footer-link">
+              {t.nav.history}
+            </Link>
             <Link href={localePath(locale, '/admin')} className="footer-link">
               {t.nav.admin}
             </Link>

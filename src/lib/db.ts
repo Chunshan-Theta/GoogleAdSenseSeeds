@@ -68,6 +68,7 @@ function getDb(): Database.Database {
     );
     CREATE INDEX IF NOT EXISTS idx_submissions_created_at ON submissions(created_at DESC);
     CREATE INDEX IF NOT EXISTS idx_submissions_type_id ON submissions(type_id);
+    CREATE INDEX IF NOT EXISTS idx_submissions_email ON submissions(email);
   `);
   dbInstance = db;
   return db;
@@ -126,6 +127,15 @@ export function getSubmissionById(id: string): SubmissionRecord | null {
   const db = getDb();
   const row = db.prepare('SELECT * FROM submissions WHERE id = ?').get(id) as SubmissionRow | undefined;
   return row ? rowToRecord(row) : null;
+}
+
+export function listSubmissionsByEmail(email: string): SubmissionRecord[] {
+  const db = getDb();
+  const normalized = email.trim().toLowerCase();
+  const rows = db
+    .prepare('SELECT * FROM submissions WHERE LOWER(email) = ? ORDER BY created_at DESC LIMIT 200')
+    .all(normalized) as SubmissionRow[];
+  return rows.map(rowToRecord);
 }
 
 export function listSubmissions(options?: { search?: string; typeId?: string }): SubmissionRecord[] {

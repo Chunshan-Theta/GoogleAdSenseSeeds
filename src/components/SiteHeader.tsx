@@ -32,6 +32,9 @@ export function SiteHeader({ locale, currentPath }: SiteHeaderProps) {
           <Link href={localePath(locale, '/types')} className="nav-link nav-hide-sm">
             {t.nav.types}
           </Link>
+          <Link href={localePath(locale, '/history')} className="nav-link nav-hide-sm">
+            {t.nav.history}
+          </Link>
           <Link href={switchHref} className="lang-btn" hrefLang={otherLocale}>
             <Globe size={14} />
             <span>{t.nav.switchLang}</span>

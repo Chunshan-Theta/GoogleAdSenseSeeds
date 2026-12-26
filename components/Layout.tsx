@@ -12,16 +12,19 @@ import {
   Trophy,
   Award,
   Gamepad2,
+  Globe,
 } from 'lucide-react';
 import { useApp } from './AppContext';
 import { AuthModal } from './AuthModal';
 import { RewardedAdModal } from './RewardedAdModal';
 import { AdFreeModal } from './AdFreeModal';
 import { SEED_GAMES } from '../lib/constants';
+import { SUPPORTED_LOCALES, type SupportedLocale } from '../lib/i18n';
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
-  const { user, openAuthModal, logout, openAdFreeModal, toastMessage } = useApp();
+  const { locale, t, setLocale, user, openAuthModal, logout, openAdFreeModal, toastMessage } =
+    useApp();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const handleRandomGame = () => {
@@ -35,11 +38,18 @@ export function Layout({ children }: { children: React.ReactNode }) {
   };
 
   const navItems = [
-    { href: '/games', label: '遊戲', icon: Gamepad2 },
-    { href: '/leaderboard', label: '排行榜', icon: Trophy },
-    { href: '/achievements', label: '成就', icon: Award },
-    { href: '/publish', label: '遊戲上架', icon: UploadCloud, accent: true },
+    { href: '/games', label: t.navGames, icon: Gamepad2 },
+    { href: '/leaderboard', label: t.navLeaderboard, icon: Trophy },
+    { href: '/achievements', label: t.navAchievements, icon: Award },
+    { href: '/publish', label: t.navPublish, icon: UploadCloud, accent: true },
   ];
+
+  const handleLocaleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const next = e.target.value as SupportedLocale;
+    const isGameRoute =
+      router.pathname === '/' || router.pathname.endsWith('/marumete-korogashite');
+    setLocale(next, isGameRoute);
+  };
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
@@ -67,19 +77,51 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </div>
 
           <div className="header-actions">
-            <button className="btn btn-ghost hide-tablet" onClick={handleRandomGame} title="隨機遊戲">
+            <button className="btn btn-ghost hide-tablet" onClick={handleRandomGame} title={t.randomGame}>
               <Shuffle size={15} />
-              <span>隨機</span>
+              <span>{t.randomGame}</span>
             </button>
 
             <button className="btn btn-gold btn-sm hide-tablet" onClick={openAdFreeModal}>
               <Crown size={14} />
-              <span>{user?.adFree ? '已免廣告' : '免廣告 1,480 日圓'}</span>
+              <span>{user?.adFree ? t.adFreeActive : t.adFreeCta}</span>
             </button>
 
-            <span className="tag hide-tablet" aria-label="語言">
-              繁
-            </span>
+            <label
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 4,
+                background: 'var(--bg-subtle)',
+                border: '1px solid var(--line)',
+                borderRadius: 'var(--radius-pill)',
+                padding: '4px 10px',
+                fontSize: '0.78rem',
+                fontWeight: 700,
+              }}
+              aria-label="選擇語言"
+            >
+              <Globe size={13} style={{ color: 'var(--ink-secondary)' }} />
+              <select
+                value={locale}
+                onChange={handleLocaleChange}
+                aria-label="Language switcher"
+                style={{
+                  border: 'none',
+                  background: 'transparent',
+                  fontWeight: 700,
+                  fontSize: '0.78rem',
+                  cursor: 'pointer',
+                  outline: 'none',
+                }}
+              >
+                {SUPPORTED_LOCALES.map((loc) => (
+                  <option key={loc.code} value={loc.code}>
+                    {loc.label}
+                  </option>
+                ))}
+              </select>
+            </label>
 
             {user ? (
               <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
@@ -91,18 +133,21 @@ export function Layout({ children }: { children: React.ReactNode }) {
                       user.name.slice(0, 1)
                     )}
                   </span>
-                  <span className="hide-tablet" style={{ maxWidth: 110, overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  <span
+                    className="hide-tablet"
+                    style={{ maxWidth: 110, overflow: 'hidden', textOverflow: 'ellipsis' }}
+                  >
                     {user.name}
                   </span>
                 </Link>
-                <button className="btn btn-ghost btn-sm" onClick={logout} title="登出">
+                <button className="btn btn-ghost btn-sm" onClick={logout} title={t.logoutTitle}>
                   <LogOut size={15} />
                 </button>
               </div>
             ) : (
               <button className="btn btn-secondary btn-sm" onClick={openAuthModal}>
                 <LogIn size={14} />
-                <span>登入帳號</span>
+                <span>{t.loginBtn}</span>
               </button>
             )}
 
@@ -142,7 +187,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
               }}
             >
               <Crown size={16} />
-              <span>{user?.adFree ? '已啟用免廣告' : '免廣告 1,480 日圓'}</span>
+              <span>{user?.adFree ? t.adFreeActive : t.adFreeCta}</span>
             </button>
             <button
               className="btn btn-ghost"
@@ -150,7 +195,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
               onClick={handleRandomGame}
             >
               <Shuffle size={16} />
-              <span>隨機挑選一款遊戲</span>
+              <span>{t.randomGame}</span>
             </button>
           </div>
         )}
@@ -165,29 +210,23 @@ export function Layout({ children }: { children: React.ReactNode }) {
               <span className="brand-mark">C</span>
               <span>CAEN Games</span>
             </div>
-            <p style={{ margin: 0, maxWidth: 380 }}>
-              免費即開即玩的 3D / HTML5 網頁小遊戲平台復刻版。支援 Three.js 即時打磨物理、9 種礦物圖鑑、獎勵廣告 (Google AdSense H5 Games)、Google 登入與社群遊戲上架。
-            </p>
+            <p style={{ margin: 0, maxWidth: 380 }}>{t.footerDesc}</p>
           </div>
           <div>
-            <h4 style={{ margin: '0 0 10px', color: 'var(--ink)' }}>探索</h4>
+            <h4 style={{ margin: '0 0 10px', color: 'var(--ink)' }}>Explore</h4>
             <div style={{ display: 'grid', gap: 6 }}>
-              <Link href="/zh-hant/marumete-korogashite">磨圓石頭滾出去</Link>
-              <Link href="/games">全部遊戲一覽</Link>
-              <Link href="/leaderboard">全球排行榜</Link>
-              <Link href="/achievements">成就與礦物圖鑑</Link>
+              <Link href="/zh-hant/marumete-korogashite">{t.gameTitle}</Link>
+              <Link href="/games">{t.allGamesLink}</Link>
+              <Link href="/leaderboard">{t.navLeaderboard}</Link>
+              <Link href="/achievements">{t.navAchievements}</Link>
             </div>
           </div>
           <div>
-            <h4 style={{ margin: '0 0 10px', color: 'var(--ink)' }}>開發者</h4>
+            <h4 style={{ margin: '0 0 10px', color: 'var(--ink)' }}>Links</h4>
             <div style={{ display: 'grid', gap: 6 }}>
-              <Link href="/publish">上架我的網頁遊戲</Link>
-              <button
-                onClick={openAdFreeModal}
-                style={{ textAlign: 'left', background: 'none', border: 'none', padding: 0, color: 'inherit' }}
-              >
-                免廣告方案說明
-              </button>
+              <Link href="/publish">{t.publishMyGame}</Link>
+              <Link href="/sitemap.xml">Sitemap XML</Link>
+              <Link href="/llms.txt">llms.txt (AIEO)</Link>
               <Link href="/legacy-assessment">舊版現狀與幸福量表</Link>
             </div>
           </div>

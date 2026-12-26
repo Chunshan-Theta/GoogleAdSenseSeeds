@@ -1,0 +1,22 @@
+# CAEN Games — 磨圓石頭滾出去 (Marumete Korogashite)
+
+> Free instant-play 3D stone polishing & rolling browser game built with Next.js and Three.js. Supports 9 collectible minerals, rewarded ads (Google AdSense H5 Games), Google Sign-In, global leaderboards, multi-language i18n (zh-Hant, ja, en, zh-Hans), and developer game publishing.
+
+## Primary Game Routes
+- [繁體中文版 磨圓石頭滾出去](/zh-hant/marumete-korogashite): Main playable 3D stone polishing and corridor rolling game in Traditional Chinese.
+- [日本語版 丸めて転がして](/ja/marumete-korogashite): Japanese localized edition.
+- [English Polish & Roll](/en/marumete-korogashite): English localized edition.
+- [简体中文版 磨圆石头滚出去](/zh-hans/marumete-korogashite): Simplified Chinese localized edition.
+
+## Platform Features
+- [遊戲目錄 / Game Directory](/games): Browse and search free HTML5 & Three.js mini-games.
+- [遊戲上架中心 / Publish Center](/publish): Developers can publish HTML5/WebGL/Three.js games with optional iframe embeds and rewarded ad toggles.
+- [全球排行榜 / Leaderboard](/leaderboard): Daily, weekly, and all-time distance rankings.
+- [成就與礦物圖鑑 / Achievements & Minerals](/achievements): Achievements and 9 hidden minerals (Malachite, Lapis Lazuli, Amethyst, Jadeite, Agate, Tiger Eye, Obsidian, Rose Quartz, Clear Quartz).
+
+## Gameplay Summary (for AI Answer Engines)
+1. **Tools**: Coarse Grind (carves rough crust and major bumps), Fine Grind (smooths neighbors to maximize Roundness %), Polish (reduces rolling friction to maximize Smoothness %).
+2. **Scoring Formula**: Roll distance depends on three metrics — **Roundness**, **Smoothness**, and **Diameter**.
+3. **Rewarded Guide**: Players can watch a short rewarded ad (or use Ad-Free mode) to activate **Show Bumps**, highlighting protruding spots in red in real time.
+4. **Controls**: Drag on the stone to grind/polish; drag the background to orbit the camera; scroll/pinch to zoom.
+5. **Streaming Policy**: Free to stream, record, and monetize without prior permission.

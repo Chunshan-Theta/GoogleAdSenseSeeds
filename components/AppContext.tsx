@@ -1,5 +1,13 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { useRouter } from 'next/router';
 import { ACHIEVEMENTS } from '../lib/constants';
+import {
+  LOCALE_MAP,
+  TRANSLATIONS,
+  detectLocaleFromPath,
+  type SupportedLocale,
+  type Translations,
+} from '../lib/i18n';
 import type { PlayerProgress, UserProfile } from '../lib/types';
 
 interface RewardRequest {
@@ -11,6 +19,9 @@ interface RewardRequest {
 }
 
 interface AppContextValue {
+  locale: SupportedLocale;
+  t: Translations;
+  setLocale: (loc: SupportedLocale, navigate?: boolean) => void;
   user: UserProfile | null;
   progress: PlayerProgress;
   authModalOpen: boolean;
@@ -48,10 +59,13 @@ const DEFAULT_PROGRESS: PlayerProgress = {
 
 const USER_KEY = 'caen_clone_user_v1';
 const PROGRESS_KEY = 'caen_clone_progress_v1';
+const LOCALE_KEY = 'caen_clone_locale_v1';
 
 const AppContext = createContext<AppContextValue | null>(null);
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
+  const [locale, setLocaleState] = useState<SupportedLocale>('zh-hant');
   const [user, setUserState] = useState<UserProfile | null>(null);
   const [progress, setProgress] = useState<PlayerProgress>(DEFAULT_PROGRESS);
   const [authModalOpen, setAuthModalOpen] = useState(false);
@@ -60,7 +74,27 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   useEffect(() => {
+    const pathLoc = detectLocaleFromPath(router.pathname);
+    if (
+      router.pathname.startsWith('/ja') ||
+      router.pathname.startsWith('/en') ||
+      router.pathname.startsWith('/zh-hans') ||
+      router.pathname.startsWith('/zh-hant')
+    ) {
+      setLocaleState(pathLoc);
+    }
+  }, [router.pathname]);
+
+  useEffect(() => {
     try {
+      const savedLoc = localStorage.getItem(LOCALE_KEY) as SupportedLocale | null;
+      if (
+        savedLoc &&
+        (savedLoc === 'zh-hant' || savedLoc === 'ja' || savedLoc === 'en' || savedLoc === 'zh-hans') &&
+        router.pathname === '/'
+      ) {
+        setLocaleState(savedLoc);
+      }
       const savedUser = localStorage.getItem(USER_KEY);
       if (savedUser) setUserState(JSON.parse(savedUser));
       const savedProgress = localStorage.getItem(PROGRESS_KEY);
@@ -70,7 +104,22 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // ignore storage errors
     }
-  }, []);
+  }, [router.pathname]);
+
+  const setLocale = useCallback(
+    (next: SupportedLocale, navigate = false) => {
+      setLocaleState(next);
+      try {
+        localStorage.setItem(LOCALE_KEY, next);
+      } catch {
+        // ignore
+      }
+      if (navigate) {
+        router.push(LOCALE_MAP[next].routePath);
+      }
+    },
+    [router],
+  );
 
   const showToast = useCallback((msg: string) => {
     setToastMessage(msg);
@@ -202,6 +251,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   return (
     <AppContext.Provider
       value={{
+        locale,
+        t: TRANSLATIONS[locale],
+        setLocale,
         user,
         progress,
         authModalOpen,

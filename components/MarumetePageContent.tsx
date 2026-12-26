@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import Head from 'next/head';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { Heart, Share2, Trophy, ArrowRight, Play, Sparkles } from 'lucide-react';
@@ -9,8 +8,10 @@ import {
   MINERAL_MAP,
   SEED_GAMES,
 } from '../lib/constants';
+import { LOCALE_MAP, TRANSLATIONS, type SupportedLocale } from '../lib/i18n';
 import type { GameItem, LeaderboardEntry } from '../lib/types';
 import { useApp } from './AppContext';
+import { SeoHead, getSiteBaseUrl } from './SeoHead';
 
 const MarumeteGame = dynamic(
   () => import('./MarumeteGame').then((mod) => mod.MarumeteGame),
@@ -35,8 +36,12 @@ const MarumeteGame = dynamic(
 
 type TabKey = 'howto' | 'achievements' | 'leaderboard' | 'faq' | 'about';
 
-export function MarumetePageContent() {
-  const { progress, toggleFavorite, showToast } = useApp();
+export function MarumetePageContent({ forcedLocale }: { forcedLocale?: SupportedLocale }) {
+  const { locale: ctxLocale, progress, toggleFavorite, showToast } = useApp();
+  const activeLocale = forcedLocale ?? ctxLocale;
+  const t = TRANSLATIONS[activeLocale];
+  const localeInfo = LOCALE_MAP[activeLocale];
+
   const [activeTab, setActiveTab] = useState<TabKey>('howto');
   const [period, setPeriod] = useState<'today' | 'week' | 'all'>('all');
   const [entries, setEntries] = useState<LeaderboardEntry[]>([]);
@@ -67,7 +72,9 @@ export function MarumetePageContent() {
       .then((r) => r.json())
       .then((d) => {
         if (Array.isArray(d.games)) {
-          setRelatedGames(d.games.filter((g: GameItem) => g.slug !== 'marumete-korogashite').slice(0, 6));
+          setRelatedGames(
+            d.games.filter((g: GameItem) => g.slug !== 'marumete-korogashite').slice(0, 6),
+          );
         }
       })
       .catch(() => {});
@@ -75,8 +82,8 @@ export function MarumetePageContent() {
 
   const handleShare = async () => {
     const shareData = {
-      title: '磨圓石頭滾出去 - 免費 3D 磨石頭滾動網頁小遊戲',
-      text: '用三種工具把原石削圓、磨平、拋光，再從走廊斜坡滾出去比拚距離！',
+      title: `${t.gameTitle} - ${t.gameSubtitle}`,
+      text: t.gameDescription,
       url: typeof window !== 'undefined' ? window.location.href : '',
     };
     try {
@@ -84,22 +91,73 @@ export function MarumetePageContent() {
         await navigator.share(shareData);
       } else {
         await navigator.clipboard.writeText(shareData.url);
-        showToast('已複製遊戲網址');
+        showToast('URL Copied!');
       }
     } catch {
       // user canceled
     }
   };
 
+  const baseUrl = getSiteBaseUrl();
+  const structuredData = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'VideoGame',
+      name: t.gameTitle,
+      alternateName: ['磨圓石頭滾出去', '丸めて転がして', 'Marumete Korogashite', 'Polish & Roll'],
+      description: t.gameDescription,
+      url: `${baseUrl}${localeInfo.routePath}`,
+      inLanguage: localeInfo.htmlLang,
+      genre: ['Physics', 'Simulation', 'Casual', '3D Browser Game'],
+      playMode: 'SinglePlayer',
+      applicationCategory: 'Game',
+      operatingSystem: 'Any (Web Browser)',
+      offers: {
+        '@type': 'Offer',
+        price: '0',
+        priceCurrency: 'JPY',
+      },
+      publisher: {
+        '@type': 'Organization',
+        name: 'CAEN Games',
+        url: baseUrl,
+      },
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: FAQ_ITEMS.map((item) => ({
+        '@type': 'Question',
+        name: item.q,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: item.a,
+        },
+      })),
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: 'CAEN Games',
+      url: baseUrl,
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: `${baseUrl}/games?q={search_term_string}`,
+        'query-input': 'required name=search_term_string',
+      },
+    },
+  ];
+
   return (
     <>
-      <Head>
-        <title>磨圓石頭滾出去 - 免費 3D 磨石頭滾動網頁小遊戲 | CAEN Games</title>
-        <meta
-          name="description"
-          content="用三種工具把凹凸不平的原石削圓、磨平、拋光，再從走廊斜坡滾出去比拚距離。會露出孔雀石、青金石等9種礦物，免下載免註冊、即開即玩的免費網頁小遊戲。"
-        />
-      </Head>
+      <SeoHead
+        title={`${t.gameTitle} - ${t.gameSubtitle} | CAEN Games`}
+        description={t.gameDescription}
+        path={localeInfo.routePath}
+        locale={activeLocale}
+        includeAlternates
+        jsonLd={structuredData}
+      />
 
       <div className="container" style={{ paddingBottom: 32 }}>
         {/* 3D Interactive Game Canvas */}
@@ -114,14 +172,14 @@ export function MarumetePageContent() {
         {/* Game Title Bar */}
         <div className="game-meta-bar">
           <div>
-            <h1 className="game-title">磨圓石頭滾出去</h1>
+            <h1 className="game-title">{t.gameTitle}</h1>
             <div className="game-tags">
-              <span className="tag tag-accent">34萬次遊玩</span>
-              <span className="tag tag-jade">免費・免註冊</span>
-              <span className="tag">高分挑戰</span>
-              <span className="tag">物理・平衡</span>
+              <span className="tag tag-accent">{t.playCountTag}</span>
+              <span className="tag tag-jade">{t.freeNoRegTag}</span>
+              <span className="tag">{t.highScoreTag}</span>
+              <span className="tag">{t.physicsTag}</span>
               <span className="tag tag-gold">
-                <Sparkles size={12} /> 含獎勵廣告
+                <Sparkles size={12} /> {t.rewardedAdsTag}
               </span>
             </div>
             <p
@@ -132,7 +190,7 @@ export function MarumetePageContent() {
                 color: 'var(--ink-secondary)',
               }}
             >
-              用三種工具把凹凸不平的原石削圓、磨平、拋光，再從走廊斜坡滾出去比拚距離。會露出孔雀石、青金石等 9 種礦物，免下載免註冊、即開即玩的免費網頁小遊戲。
+              {t.gameDescription}
             </p>
           </div>
 
@@ -142,11 +200,11 @@ export function MarumetePageContent() {
               onClick={() => toggleFavorite('marumete-korogashite')}
             >
               <Heart size={16} fill={isFav ? 'currentColor' : 'none'} />
-              <span>{isFav ? '已收藏' : '收藏'}</span>
+              <span>{isFav ? t.favoritedBtn : t.favoriteBtn}</span>
             </button>
             <button className="btn btn-secondary" onClick={handleShare}>
               <Share2 size={16} />
-              <span>分享</span>
+              <span>{t.shareBtn}</span>
             </button>
           </div>
         </div>
@@ -154,11 +212,11 @@ export function MarumetePageContent() {
         {/* Section Tabs */}
         <div id="game-details" className="section-tabs" role="tablist">
           {[
-            { id: 'howto', label: '玩法' },
-            { id: 'achievements', label: '成就' },
-            { id: 'leaderboard', label: '排行榜' },
-            { id: 'faq', label: '問答' },
-            { id: 'about', label: '關於遊戲' },
+            { id: 'howto', label: t.tabHowto },
+            { id: 'achievements', label: t.tabAchievements },
+            { id: 'leaderboard', label: t.tabLeaderboard },
+            { id: 'faq', label: t.tabFaq },
+            { id: 'about', label: t.tabAbout },
           ].map((tab) => (
             <button
               key={tab.id}
@@ -176,34 +234,30 @@ export function MarumetePageContent() {
         {activeTab === 'howto' && (
           <div className="grid-2">
             <div className="card">
-              <h2 className="section-title">磨圓石頭滾出去的玩法與操作</h2>
-              <p style={{ margin: '0 0 12px', color: 'var(--ink-secondary)' }}>
-                在石頭上拖曳可以打磨和拋光，拖曳背景可以轉動石頭。用「粗磨」「細磨」「拋光」做出又大又圓、表面光滑的球，然後按下「滾出去」。
-              </p>
-              <p style={{ margin: 0, color: 'var(--ink-secondary)' }}>
-                在結果畫面按「繼續打磨」，可以反覆修整同一塊石頭；使用「顯示凸起」（觀看獎勵廣告）可以用紅色確認需要打磨的位置。無論是重新修整後的紀錄，還是使用引導的紀錄，都計入排行榜。
-              </p>
+              <h2 className="section-title">{t.howtoTitle}</h2>
+              <p style={{ margin: '0 0 12px', color: 'var(--ink-secondary)' }}>{t.howtoP1}</p>
+              <p style={{ margin: 0, color: 'var(--ink-secondary)' }}>{t.howtoP2}</p>
             </div>
 
             <div className="card">
-              <h2 className="section-title">決定滾動距離的三要素</h2>
+              <h2 className="section-title">{t.factorsTitle}</h2>
               <div style={{ display: 'grid', gap: 12 }}>
                 <div>
-                  <strong style={{ color: 'var(--jade)' }}>1. 圓度（Roundness）</strong>
+                  <strong style={{ color: 'var(--jade)' }}>{t.factor1Title}</strong>
                   <p style={{ margin: '2px 0 0', fontSize: '0.88rem', color: 'var(--ink-secondary)' }}>
-                    越接近正球體，滾動時就越不會晃動偏離，能把所有動能轉化為向前距離。
+                    {t.factor1Desc}
                   </p>
                 </div>
                 <div>
-                  <strong style={{ color: '#2b59c3' }}>2. 光滑度（Smoothness）</strong>
+                  <strong style={{ color: '#2b59c3' }}>{t.factor2Title}</strong>
                   <p style={{ margin: '2px 0 0', fontSize: '0.88rem', color: 'var(--ink-secondary)' }}>
-                    用拋光讓礦物表面像鏡子一樣光滑，能大幅減少走廊滾動時的摩擦力。
+                    {t.factor2Desc}
                   </p>
                 </div>
                 <div>
-                  <strong style={{ color: 'var(--accent)' }}>3. 直徑（Diameter）</strong>
+                  <strong style={{ color: 'var(--accent)' }}>{t.factor3Title}</strong>
                   <p style={{ margin: '2px 0 0', fontSize: '0.88rem', color: 'var(--ink-secondary)' }}>
-                    千萬別磨太小！保有足夠體積與重量，斜坡滾出時才更有慣性。
+                    {t.factor3Desc}
                   </p>
                 </div>
               </div>
@@ -224,10 +278,10 @@ export function MarumetePageContent() {
               }}
             >
               <h2 className="section-title" style={{ margin: 0 }}>
-                成就（已發現礦物 {progress.discoveredMinerals.length} / 9）
+                {t.tabAchievements} ({progress.discoveredMinerals.length} / 9)
               </h2>
               <Link href="/achievements" className="btn btn-secondary btn-sm">
-                <span>查看全部成就與礦物圖鑑</span>
+                <span>{t.viewAllAchievements}</span>
                 <ArrowRight size={14} />
               </Link>
             </div>
@@ -244,14 +298,14 @@ export function MarumetePageContent() {
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
                         <strong style={{ fontSize: '0.96rem' }}>{ach.title}</strong>
                         <span className={`tag ${unlocked ? 'tag-jade' : ''}`}>
-                          {unlocked ? '已獲得' : '未獲得'}
+                          {unlocked ? '✓' : '—'}
                         </span>
                       </div>
                       <p style={{ margin: '4px 0 6px', fontSize: '0.82rem', color: 'var(--ink-secondary)' }}>
                         {ach.description}
                       </p>
                       <span style={{ fontSize: '0.75rem', color: 'var(--ink-muted)', fontWeight: 700 }}>
-                        獲得率 {ach.unlockRate} • {ach.rarityLabel}
+                        {ach.unlockRate} • {ach.rarityLabel}
                       </span>
                     </div>
                   </div>
@@ -275,13 +329,13 @@ export function MarumetePageContent() {
             >
               <h2 className="section-title" style={{ margin: 0 }}>
                 <Trophy size={20} style={{ color: 'var(--gold)' }} />
-                分數排行榜
+                {t.tabLeaderboard}
               </h2>
               <div style={{ display: 'flex', gap: 6 }}>
                 {[
-                  { id: 'today', label: '今日' },
-                  { id: 'week', label: '本週' },
-                  { id: 'all', label: '總榜' },
+                  { id: 'today', label: t.periodToday },
+                  { id: 'week', label: t.periodWeek },
+                  { id: 'all', label: t.periodAll },
                 ].map((p) => (
                   <button
                     key={p.id}
@@ -295,20 +349,20 @@ export function MarumetePageContent() {
             </div>
 
             {loadingLb ? (
-              <p style={{ color: 'var(--ink-muted)' }}>載入中...</p>
+              <p style={{ color: 'var(--ink-muted)' }}>Loading...</p>
             ) : entries.length === 0 ? (
-              <p style={{ color: 'var(--ink-muted)' }}>此區間尚無紀錄，快來搶下第一名！</p>
+              <p style={{ color: 'var(--ink-muted)' }}>No records yet.</p>
             ) : (
               <div style={{ overflowX: 'auto' }}>
                 <table className="lb-table">
                   <thead>
                     <tr>
-                      <th>排名</th>
-                      <th>玩家</th>
-                      <th>距離</th>
-                      <th>礦物</th>
-                      <th>圓度</th>
-                      <th>光滑度</th>
+                      <th>#</th>
+                      <th>Player</th>
+                      <th>Distance</th>
+                      <th>Mineral</th>
+                      <th>Roundness</th>
+                      <th>Smoothness</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -331,7 +385,7 @@ export function MarumetePageContent() {
                                 className="hud-mineral-dot"
                                 style={{ background: m?.baseHex ?? '#777' }}
                               />
-                              <span>{m?.name ?? '原石'}</span>
+                              <span>{m?.name ?? '—'}</span>
                             </span>
                           </td>
                           <td>{e.roundness}%</td>
@@ -346,7 +400,7 @@ export function MarumetePageContent() {
 
             <div style={{ marginTop: 14, textAlign: 'right' }}>
               <Link href="/leaderboard" className="btn btn-secondary btn-sm">
-                查看完整排行榜 →
+                {t.viewFullLeaderboard}
               </Link>
             </div>
           </div>
@@ -354,7 +408,7 @@ export function MarumetePageContent() {
 
         {activeTab === 'faq' && (
           <div className="card">
-            <h2 className="section-title">常見問題</h2>
+            <h2 className="section-title">{t.faqTitle}</h2>
             {FAQ_ITEMS.map((item) => (
               <div key={item.q} className="faq-item">
                 <h3 className="faq-q">{item.q}</h3>
@@ -366,28 +420,28 @@ export function MarumetePageContent() {
 
         {activeTab === 'about' && (
           <div className="card">
-            <h2 className="section-title">關於磨圓石頭滾出去</h2>
+            <h2 className="section-title">{t.aboutTitle}</h2>
             <table className="lb-table">
               <tbody>
                 <tr>
-                  <th style={{ width: 140 }}>支援裝置</th>
-                  <td>電腦、智慧型手機、平板電腦（網頁瀏覽器）</td>
+                  <th style={{ width: 140 }}>Devices</th>
+                  <td>Desktop, Smartphone, Tablet (Web Browser / WebGL)</td>
                 </tr>
                 <tr>
-                  <th>發布日期</th>
-                  <td>2026年12月23日</td>
+                  <th>Release</th>
+                  <td>2026-12-23</td>
                 </tr>
                 <tr>
-                  <th>開發</th>
-                  <td>CAEN Games 復刻示範專案（Next.js + Three.js）</td>
+                  <th>Engine</th>
+                  <td>Next.js 15 + Three.js + i18n (zh-Hant / ja / en / zh-Hans)</td>
                 </tr>
                 <tr>
-                  <th>變現與認證</th>
-                  <td>支援 Google AdSense H5 Games 獎勵廣告、免廣告會員切換、Google 登入</td>
+                  <th>SEO / AIEO</th>
+                  <td>VideoGame & FAQPage JSON-LD, hreflang, dynamic sitemap.xml, llms.txt</td>
                 </tr>
                 <tr>
-                  <th>直播與影片</th>
-                  <td>允許直播與營利（無需許可）</td>
+                  <th>Streaming</th>
+                  <td>Allowed with monetization (no permission required)</td>
                 </tr>
               </tbody>
             </table>
@@ -407,14 +461,14 @@ export function MarumetePageContent() {
             }}
           >
             <h2 className="section-title" style={{ margin: 0 }}>
-              同類型與社群上架遊戲
+              {t.relatedGamesTitle}
             </h2>
             <div style={{ display: 'flex', gap: 8 }}>
               <Link href="/publish" className="btn btn-primary btn-sm">
-                上架我的遊戲
+                {t.publishMyGame}
               </Link>
               <Link href="/games" className="btn btn-secondary btn-sm">
-                免費網頁小遊戲一覽 →
+                {t.allGamesLink}
               </Link>
             </div>
           </div>
@@ -422,10 +476,7 @@ export function MarumetePageContent() {
           <div className="grid-games">
             {relatedGames.map((game) => (
               <Link key={game.id} href={`/games/${game.slug}`} className="game-card">
-                <div
-                  className="game-card-cover"
-                  style={{ background: game.coverGradient }}
-                >
+                <div className="game-card-cover" style={{ background: game.coverGradient }}>
                   {game.coverImageUrl ? (
                     <img src={game.coverImageUrl} alt={game.title} />
                   ) : (
@@ -439,7 +490,7 @@ export function MarumetePageContent() {
                     </span>
                     {game.hasRewardedAds && (
                       <span className="tag tag-gold" style={{ fontSize: '0.7rem', padding: '2px 8px' }}>
-                        獎勵廣告
+                        {t.rewardedAdsTag}
                       </span>
                     )}
                   </div>
@@ -448,9 +499,9 @@ export function MarumetePageContent() {
                   <div className="game-card-footer">
                     <span>
                       <Play size={12} style={{ verticalAlign: 'middle', marginRight: 3 }} />
-                      {game.playCount.toLocaleString()} 次遊玩
+                      {game.playCount.toLocaleString()}
                     </span>
-                    <span>遊玩 →</span>
+                    <span>→</span>
                   </div>
                 </div>
               </Link>

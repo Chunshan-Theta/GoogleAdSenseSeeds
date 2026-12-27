@@ -422,9 +422,6 @@ export function CodeReviewPageContent({ forcedLocale }: { forcedLocale?: Support
               {t.relatedGamesTitle}
             </h2>
             <div style={{ display: 'flex', gap: 8 }}>
-              <Link href="/publish" className="btn btn-primary btn-sm">
-                {t.publishMyGame}
-              </Link>
               <Link href="/games" className="btn btn-secondary btn-sm">
                 {t.allGamesLink}
               </Link>

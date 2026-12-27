@@ -7,7 +7,6 @@ import {
   LogOut,
   Menu,
   X,
-  UploadCloud,
   Trophy,
   Award,
   Briefcase,
@@ -29,7 +28,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
     { href: '/games', label: t.navGames, icon: Briefcase },
     { href: '/leaderboard', label: t.navLeaderboard, icon: Trophy },
     { href: '/achievements', label: t.navAchievements, icon: Award },
-    { href: '/publish', label: t.navPublish, icon: UploadCloud, accent: true },
   ];
 
   const handleLocaleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -62,9 +60,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`nav-link ${router.pathname.startsWith(item.href) ? 'active' : ''} ${
-                    item.accent ? 'nav-link-publish' : ''
-                  }`}
+                  className={`nav-link ${router.pathname.startsWith(item.href) ? 'active' : ''}`}
                 >
                   {item.label}
                 </Link>
@@ -116,7 +112,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
             {user ? (
               <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                <Link href="/publish" className="avatar-btn" title={user.email}>
+                <Link href="/achievements" className="avatar-btn" title={user.email}>
                   <span className="avatar-circle">
                     {user.picture ? (
                       <img src={user.picture} alt={user.name} />
@@ -214,7 +210,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
           <div>
             <h4 style={{ margin: '0 0 10px', color: 'var(--ink)' }}>Links</h4>
             <div style={{ display: 'grid', gap: 6 }}>
-              <Link href="/publish">{t.publishMyGame}</Link>
               <Link href="/sitemap.xml">Sitemap XML</Link>
               <Link href="/llms.txt">llms.txt (AIEO)</Link>
               <Link href="/legacy-assessment">舊版現狀與幸福量表</Link>

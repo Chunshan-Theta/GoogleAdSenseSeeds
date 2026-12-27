@@ -114,7 +114,7 @@ export function AuthModal() {
 
         <h2 style={{ margin: '0 0 6px', fontSize: '1.3rem', fontWeight: 900 }}>登入帳號</h2>
         <p style={{ margin: '0 0 18px', fontSize: '0.88rem', color: 'var(--ink-secondary)' }}>
-          使用 Google 帳號登入後，即可同步最高分與職業成就、提交 Code Review 排行榜紀錄，並上架你自己的原創遊戲。
+          使用 Google 帳號登入後，即可同步最高分與職業成就、並提交 Code Review 排行榜紀錄。
         </p>
 
         {clientId ? (

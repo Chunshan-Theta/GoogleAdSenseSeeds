@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Search, Play, UploadCloud, Sparkles, Clock, ArrowRight } from 'lucide-react';
+import { Search, Play, Sparkles, Clock, ArrowRight } from 'lucide-react';
 import { CATEGORY_LABELS, SEED_GAMES } from '../lib/constants';
 import type { GameCategory, GameItem } from '../lib/types';
 import { SeoHead, getSiteBaseUrl } from './SeoHead';
@@ -76,10 +76,6 @@ export function GamesDirectoryContent({ path = '/' }: { path?: string }) {
               透過短小精悍的互動關卡，體驗不同職業的真實決策與日常。
             </p>
           </div>
-          <Link href="/publish" className="btn btn-primary">
-            <UploadCloud size={16} />
-            <span>上架原創遊戲</span>
-          </Link>
         </div>
 
         {showFeaturedBanner && (

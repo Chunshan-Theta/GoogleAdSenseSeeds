@@ -21,7 +21,6 @@ export const getServerSideProps: GetServerSideProps = async ({ res, req }) => {
     '/en/code-review',
     '/zh-hans/code-review',
     '/games',
-    '/publish',
     '/leaderboard',
     '/achievements',
   ];

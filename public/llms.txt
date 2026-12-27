@@ -10,7 +10,6 @@
 
 ## Platform Pages
 - [職業遊戲目錄 / Games](/games): Browse published and upcoming career experience games.
-- [遊戲上架中心 / Publish](/publish): Creators can submit original HTML5/WebGL career games.
 - [全球排行榜 / Leaderboard](/leaderboard): Daily, weekly, and all-time Code Review scores.
 - [成就 / Achievements](/achievements): Career badges and review milestones.
 

@@ -1,6 +1,6 @@
 import React from 'react';
-import { CodeReviewPageContent } from '../components/CodeReviewPageContent';
+import { GamesDirectoryContent } from '../components/GamesDirectoryContent';
 
 export default function HomePage() {
-  return <CodeReviewPageContent />;
+  return <GamesDirectoryContent path="/" />;
 }

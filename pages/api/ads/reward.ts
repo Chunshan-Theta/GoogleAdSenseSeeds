@@ -9,8 +9,8 @@ export default function handler(req: NextApiRequest, res: NextApiResponse) {
   }
 
   const body = req.body ?? {};
-  const placement = String(body.placement ?? 'show-bumps').slice(0, 60);
-  const gameSlug = String(body.gameSlug ?? 'marumete-korogashite').slice(0, 80);
+  const placement = String(body.placement ?? 'code-review-line-hint').slice(0, 60);
+  const gameSlug = String(body.gameSlug ?? 'code-review').slice(0, 80);
   const mode = body.mode === 'adsense' ? 'adsense' : 'demo';
 
   const event: RewardEvent = {

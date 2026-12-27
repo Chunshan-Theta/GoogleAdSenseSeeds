@@ -40,8 +40,8 @@ export default function handler(req: NextApiRequest, res: NextApiResponse) {
 
   if (req.method === 'DELETE') {
     const current = store.games[idx];
-    if (current.slug === 'marumete-korogashite') {
-      return res.status(400).json({ error: '內建精選遊戲無法刪除。' });
+    if (current.slug === 'code-review') {
+      return res.status(400).json({ error: '內建旗艦職業遊戲無法刪除。' });
     }
     const nextGames = store.games.filter((g) => g.slug !== slug);
     writeStore({ ...store, games: nextGames });

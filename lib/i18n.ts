@@ -16,7 +16,7 @@ export const SUPPORTED_LOCALES: LocaleInfo[] = [
     shortLabel: '繁',
     htmlLang: 'zh-Hant',
     ogLocale: 'zh_TW',
-    routePath: '/zh-hant/marumete-korogashite',
+    routePath: '/zh-hant/code-review',
   },
   {
     code: 'ja',
@@ -24,7 +24,7 @@ export const SUPPORTED_LOCALES: LocaleInfo[] = [
     shortLabel: '日',
     htmlLang: 'ja',
     ogLocale: 'ja_JP',
-    routePath: '/ja/marumete-korogashite',
+    routePath: '/ja/code-review',
   },
   {
     code: 'en',
@@ -32,7 +32,7 @@ export const SUPPORTED_LOCALES: LocaleInfo[] = [
     shortLabel: 'EN',
     htmlLang: 'en',
     ogLocale: 'en_US',
-    routePath: '/en/marumete-korogashite',
+    routePath: '/en/code-review',
   },
   {
     code: 'zh-hans',
@@ -40,7 +40,7 @@ export const SUPPORTED_LOCALES: LocaleInfo[] = [
     shortLabel: '简',
     htmlLang: 'zh-Hans',
     ogLocale: 'zh_CN',
-    routePath: '/zh-hans/marumete-korogashite',
+    routePath: '/zh-hans/code-review',
   },
 ];
 
@@ -49,6 +49,7 @@ export const LOCALE_MAP: Record<SupportedLocale, LocaleInfo> = Object.fromEntrie
 ) as Record<SupportedLocale, LocaleInfo>;
 
 export interface Translations {
+  brandName: string;
   siteTagline: string;
   navGames: string;
   navLeaderboard: string;
@@ -62,10 +63,10 @@ export interface Translations {
   gameTitle: string;
   gameSubtitle: string;
   gameDescription: string;
-  playCountTag: string;
+  originalTag: string;
   freeNoRegTag: string;
   highScoreTag: string;
-  physicsTag: string;
+  careerTag: string;
   rewardedAdsTag: string;
   favoriteBtn: string;
   favoritedBtn: string;
@@ -78,13 +79,13 @@ export interface Translations {
   howtoTitle: string;
   howtoP1: string;
   howtoP2: string;
-  factorsTitle: string;
-  factor1Title: string;
-  factor1Desc: string;
-  factor2Title: string;
-  factor2Desc: string;
-  factor3Title: string;
-  factor3Desc: string;
+  rulesTitle: string;
+  rule1Title: string;
+  rule1Desc: string;
+  rule2Title: string;
+  rule2Desc: string;
+  rule3Title: string;
+  rule3Desc: string;
   faqTitle: string;
   aboutTitle: string;
   relatedGamesTitle: string;
@@ -100,8 +101,9 @@ export interface Translations {
 
 export const TRANSLATIONS: Record<SupportedLocale, Translations> = {
   'zh-hant': {
-    siteTagline: '免費 3D 與 HTML5 網頁小遊戲平台',
-    navGames: '遊戲',
+    brandName: 'JobCraft 職感工坊',
+    siteTagline: '原創職業體驗網頁小遊戲平台',
+    navGames: '職業遊戲',
     navLeaderboard: '排行榜',
     navAchievements: '成就',
     navPublish: '遊戲上架',
@@ -110,51 +112,52 @@ export const TRANSLATIONS: Record<SupportedLocale, Translations> = {
     adFreeActive: '已免廣告',
     loginBtn: '登入帳號',
     logoutTitle: '登出',
-    gameTitle: '磨圓石頭滾出去',
-    gameSubtitle: '免費 3D 磨石頭滾動網頁小遊戲',
+    gameTitle: '軟體工程師：Code Review',
+    gameSubtitle: '免費原創職業體驗小遊戲',
     gameDescription:
-      '用三種工具把凹凸不平的原石削圓、磨平、拋光，再從走廊斜坡滾出去比拚距離。會露出孔雀石、青金石等 9 種礦物，免下載免註冊、即開即玩的免費網頁小遊戲。',
-    playCountTag: '34萬次遊玩',
+      '化身資深軟體工程師，審查來自團隊的 Pull Request！在程式碼片段中找出所有真正的 Bug 與資安漏洞。給正確回應加分並累積連擊，給錯誤回應或重複留言都會立即扣分！',
+    originalTag: '100% 原創職業體驗',
     freeNoRegTag: '免費・免註冊',
     highScoreTag: '高分挑戰',
-    physicsTag: '物理・平衡',
-    rewardedAdsTag: '含獎勵廣告',
+    careerTag: '科技・工程',
+    rewardedAdsTag: '含獎勵提示',
     favoriteBtn: '收藏',
     favoritedBtn: '已收藏',
     shareBtn: '分享',
-    tabHowto: '玩法',
+    tabHowto: '玩法與規則',
     tabAchievements: '成就',
     tabLeaderboard: '排行榜',
     tabFaq: '問答',
     tabAbout: '關於遊戲',
-    howtoTitle: '磨圓石頭滾出去的玩法與操作',
+    howtoTitle: '如何進行 Code Review 挑戰',
     howtoP1:
-      '在石頭上拖曳可以打磨和拋光，拖曳背景可以轉動石頭。用「粗磨」「細磨」「拋光」做出又大又圓、表面光滑的球，然後按下「滾出去」。',
+      '每回合會顯示一張真實感十足的 Pull Request 程式碼片段（涵蓋 TypeScript、JavaScript、React、Python 與 SQL）。仔細閱讀後，從下方的審查選項中點選你認為真正的問題。',
     howtoP2:
-      '在結果畫面按「繼續打磨」，可以反覆修整同一塊石頭；使用「顯示凸起」（觀看獎勵廣告）可以用紅色確認需要打磨的位置。無論是重新修整後的紀錄，還是使用引導的紀錄，都計入排行榜。',
-    factorsTitle: '決定滾動距離的三要素',
-    factor1Title: '1. 圓度（Roundness）',
-    factor1Desc: '越接近正球體，滾動時就越不會晃動偏離，能把所有動能轉化為向前距離。',
-    factor2Title: '2. 光滑度（Smoothness）',
-    factor2Desc: '用拋光讓礦物表面像鏡子一樣光滑，能大幅減少走廊滾動時的摩擦力。',
-    factor3Title: '3. 直徑（Diameter）',
-    factor3Desc: '千萬別磨太小！保有足夠體積與重量，斜坡滾出時才更有慣性。',
+      '找出全部問題就能 Approve 這張 PR 並進入下一題；卡關時可使用「提示行號」（觀看短獎勵廣告）在程式碼上標出可疑位置。',
+    rulesTitle: '即時評分與扣分機制',
+    rule1Title: '✓ 找到正確問題：+100 分（含連擊加成）',
+    rule1Desc: '連續答對會觸發 Combo 加成（每段連擊額外 +20 分），並在畫面即時跳出綠色得分與 PR 行內註解。',
+    rule2Title: '✗ 錯誤回應（誤報）：-50 分',
+    rule2Desc: '提出不存在的問題會讓同事困擾！畫面會震動並以紅色扣除 50 分，同時重置連擊數。',
+    rule3Title: '⚠ 重複回應：-30 分',
+    rule3Desc: '點擊已經提交過的留言選項會觸發重複留言扣分（-30 分），並以橘黃色警告動畫回饋。',
     faqTitle: '常見問題',
-    aboutTitle: '關於磨圓石頭滾出去',
-    relatedGamesTitle: '同類型與社群上架遊戲',
+    aboutTitle: '關於「軟體工程師：Code Review」',
+    relatedGamesTitle: '更多職業體驗與社群上架遊戲',
     publishMyGame: '上架我的遊戲',
-    allGamesLink: '免費網頁小遊戲一覽 →',
+    allGamesLink: '瀏覽全部職業遊戲 →',
     periodToday: '今日',
     periodWeek: '本週',
     periodAll: '總榜',
     viewFullLeaderboard: '查看完整排行榜 →',
-    viewAllAchievements: '查看全部成就與礦物圖鑑',
+    viewAllAchievements: '查看全部職業成就',
     footerDesc:
-      '免費即開即玩的 3D / HTML5 網頁小遊戲平台。支援 Three.js 即時打磨物理、9 種礦物圖鑑、獎勵廣告、Google 登入與社群遊戲上架。',
+      '專注於原創「職業體驗」的網頁小遊戲平台。透過互動模擬快速感受軟體工程師、醫護、設計與法務等職業的真實日常。',
   },
   ja: {
-    siteTagline: '無料 3D・HTML5 ブラウザミニゲーム',
-    navGames: 'ゲーム',
+    brandName: 'JobCraft 職業工房',
+    siteTagline: 'オリジナル職業体験ブラウザゲーム',
+    navGames: 'ゲーム一覧',
     navLeaderboard: 'ランキング',
     navAchievements: '実績',
     navPublish: 'ゲーム投稿',
@@ -163,15 +166,15 @@ export const TRANSLATIONS: Record<SupportedLocale, Translations> = {
     adFreeActive: '広告なし有効',
     loginBtn: 'ログイン',
     logoutTitle: 'ログアウト',
-    gameTitle: '丸めて転がして',
-    gameSubtitle: '無料3D石磨き＆転がしブラウザゲーム',
+    gameTitle: 'ソフトウェアエンジニア：Code Review',
+    gameSubtitle: '無料オリジナル職業体験ミニゲーム',
     gameDescription:
-      '3つの道具でゴツゴツの原石を削り、整え、磨き上げて廊下のスロープから転がして距離を競う3Dゲーム。孔雀石やラピスラズリなど9種類の鉱物が現れます。登録不要・無料で今すぐ遊べます。',
-    playCountTag: '34万回プレイ',
+      'シニアエンジニアになりきって Pull Request をレビュー！コードに潜むバグやセキュリティ脆弱性をすべて見つけ出しましょう。誤報や重複コメントは減点になります！',
+    originalTag: '完全オリジナル',
     freeNoRegTag: '無料・登録不要',
     highScoreTag: 'ハイスコア',
-    physicsTag: '物理・バランス',
-    rewardedAdsTag: 'リワード広告対応',
+    careerTag: 'IT・エンジニア',
+    rewardedAdsTag: 'ヒント広告あり',
     favoriteBtn: 'お気に入り',
     favoritedBtn: 'お気に入り済',
     shareBtn: 'シェア',
@@ -180,33 +183,34 @@ export const TRANSLATIONS: Record<SupportedLocale, Translations> = {
     tabLeaderboard: 'ランキング',
     tabFaq: 'FAQ',
     tabAbout: 'ゲーム情報',
-    howtoTitle: '丸めて転がしての遊び方と操作',
+    howtoTitle: 'Code Review チャレンジの遊び方',
     howtoP1:
-      '石の上をドラッグして磨き、背景をドラッグして石を回転させます。「粗削り」「仕上げ」「ツヤ出し」で大きく丸く滑らかな球を作り、「転がす」ボタンを押しましょう。',
+      'TypeScript、JavaScript、React、Python、SQL のリアルな PR コードが表示されます。下のレビュー候補から本当の問題をすべて選択してください。',
     howtoP2:
-      '結果画面の「続けて磨く」で同じ石を何度でも調整できます。「出っ張り表示」（広告視聴）を使うと削るべき箇所が赤く表示されます。',
-    factorsTitle: '飛距離を決める3つの要素',
-    factor1Title: '1. 真円度（Roundness）',
-    factor1Desc: '球に近いほどブレが少なく、運動エネルギーを無駄なく前進力に変えられます。',
-    factor2Title: '2. 滑らかさ（Smoothness）',
-    factor2Desc: 'ツヤ出しで鏡のように磨き上げると、廊下での転がり摩擦が大きく減ります。',
-    factor3Title: '3. 直径（Diameter）',
-    factor3Desc: '削りすぎに注意！大きさと重さを保つことでスロープでの慣性が高まります。',
+      'すべての問題を見つけると次の PR に進めます。迷った時は「ヒント行表示」（リワード広告視聴）で怪しい行をハイライトできます。',
+    rulesTitle: 'スコア・減点ルール',
+    rule1Title: '✓ 正解：+100点（コンボボーナスあり）',
+    rule1Desc: '連続正解でコンボが加算され（+20点 × コンボ）、コードにインラインコメントが追加されます。',
+    rule2Title: '✗ 誤報（間違い）：-50点',
+    rule2Desc: '存在しない問題を指摘すると -50点減点され、画面が赤く揺れてコンボがリセットされます。',
+    rule3Title: '⚠ 重複コメント：-30点',
+    rule3Desc: 'すでに投稿済みの指摘を再度クリックすると -30点減点されます。',
     faqTitle: 'よくある質問',
-    aboutTitle: '丸めて転がしてについて',
-    relatedGamesTitle: '同じジャンル・コミュニティ投稿ゲーム',
+    aboutTitle: 'このゲームについて',
+    relatedGamesTitle: '他の職業体験・コミュニティゲーム',
     publishMyGame: 'ゲームを投稿する',
-    allGamesLink: '無料ゲーム一覧 →',
+    allGamesLink: 'すべてのゲームを見る →',
     periodToday: '今日',
     periodWeek: '今週',
     periodAll: '総合',
     viewFullLeaderboard: '全ランキングを見る →',
-    viewAllAchievements: '実績と鉱物図鑑を見る',
+    viewAllAchievements: 'すべての実績を見る',
     footerDesc:
-      '登録不要で遊べる 3D / HTML5 ブラウザゲームプラットフォーム。Three.js 物理演算、9種類の鉱物図鑑、リワード広告、Googleログイン、ゲーム投稿に対応。',
+      'オリジナルの職業体験に特化したブラウザミニゲームプラットフォーム。エンジニア・医療・デザイン・法務などの仕事を楽しく体験できます。',
   },
   en: {
-    siteTagline: 'Free 3D & HTML5 Browser Mini-Games',
+    brandName: 'JobCraft Arcade',
+    siteTagline: 'Original Career Experience Browser Games',
     navGames: 'Games',
     navLeaderboard: 'Leaderboard',
     navAchievements: 'Achievements',
@@ -216,15 +220,15 @@ export const TRANSLATIONS: Record<SupportedLocale, Translations> = {
     adFreeActive: 'Ad-Free On',
     loginBtn: 'Sign In',
     logoutTitle: 'Sign Out',
-    gameTitle: 'Polish & Roll (Marumete Korogashite)',
-    gameSubtitle: 'Free 3D Stone Polishing & Rolling Browser Game',
+    gameTitle: 'Software Engineer: Code Review',
+    gameSubtitle: 'Free Original Career Simulation Game',
     gameDescription:
-      'Shape, smooth, and polish a rough stone with three tools, then roll it down a sunlit corridor ramp to compete for distance. Uncover 9 hidden minerals like Malachite and Lapis Lazuli—free to play with no download required.',
-    playCountTag: '340K Plays',
+      'Step into the shoes of a senior software engineer reviewing Pull Requests! Spot every real bug and security flaw in the snippet. False positives and duplicate comments cost you points!',
+    originalTag: '100% Original',
     freeNoRegTag: 'Free · No Sign-up',
     highScoreTag: 'High Score',
-    physicsTag: 'Physics · Balance',
-    rewardedAdsTag: 'Rewarded Ads',
+    careerTag: 'Tech · Engineering',
+    rewardedAdsTag: 'Hint Reward Ads',
     favoriteBtn: 'Favorite',
     favoritedBtn: 'Saved',
     shareBtn: 'Share',
@@ -233,34 +237,35 @@ export const TRANSLATIONS: Record<SupportedLocale, Translations> = {
     tabLeaderboard: 'Leaderboard',
     tabFaq: 'FAQ',
     tabAbout: 'About',
-    howtoTitle: 'How to Play Polish & Roll',
+    howtoTitle: 'How to Play Code Review',
     howtoP1:
-      'Drag on the stone to grind or polish, and drag the background to orbit around it. Use Coarse, Fine, and Polish tools to craft a large, round, gleaming sphere, then hit Roll.',
+      'Each round presents a realistic Pull Request snippet in TypeScript, JavaScript, React, Python, or SQL. Select all genuine bugs from the review options below.',
     howtoP2:
-      'Choose Continue Polishing on the results screen to keep refining the same stone. Activate Show Bumps (via a short rewarded ad) to highlight high spots in red in real time.',
-    factorsTitle: '3 Factors That Determine Distance',
-    factor1Title: '1. Roundness',
-    factor1Desc: 'Closer to a true sphere means less wobble and better forward momentum.',
-    factor2Title: '2. Smoothness',
-    factor2Desc: 'Polishing the mineral surface reduces rolling friction down the corridor.',
-    factor3Title: '3. Diameter',
-    factor3Desc: 'Do not grind it too small—larger stones carry more inertia off the ramp.',
+      'Find every issue to approve the PR and advance. Stuck? Use Highlight Suspect Lines (via a short rewarded ad) to reveal which lines contain issues.',
+    rulesTitle: 'Scoring & Penalty Rules',
+    rule1Title: '✓ Real Issue Found: +100 pts (+ Combo)',
+    rule1Desc: 'Consecutive hits build a combo bonus (+20 pts per streak) and pin inline review comments directly onto the code.',
+    rule2Title: '✗ Wrong Comment (False Positive): -50 pts',
+    rule2Desc: 'Flagging clean code triggers a red shake penalty, deducts 50 points, and resets your combo.',
+    rule3Title: '⚠ Duplicate Comment: -30 pts',
+    rule3Desc: 'Submitting the same review comment twice deducts 30 points with an amber warning flash.',
     faqTitle: 'Frequently Asked Questions',
-    aboutTitle: 'About Polish & Roll',
-    relatedGamesTitle: 'More & Community-Published Games',
+    aboutTitle: 'About Software Engineer: Code Review',
+    relatedGamesTitle: 'More Career & Community Games',
     publishMyGame: 'Publish Your Game',
-    allGamesLink: 'Browse All Free Games →',
+    allGamesLink: 'Browse All Career Games →',
     periodToday: 'Today',
     periodWeek: 'This Week',
     periodAll: 'All Time',
     viewFullLeaderboard: 'View Full Leaderboard →',
-    viewAllAchievements: 'View Achievements & Mineral Guide',
+    viewAllAchievements: 'View All Achievements',
     footerDesc:
-      'Instant-play 3D & HTML5 browser games featuring Three.js sculpting physics, 9 collectible minerals, rewarded ads, Google Sign-In, and developer game publishing.',
+      'Original career-simulation browser games letting players experience real-world jobs like software engineering, healthcare, design, and law.',
   },
   'zh-hans': {
-    siteTagline: '免费 3D 与 HTML5 网页小游戏平台',
-    navGames: '游戏',
+    brandName: 'JobCraft 职感工坊',
+    siteTagline: '原创职业体验网页小游戏平台',
+    navGames: '职业游戏',
     navLeaderboard: '排行榜',
     navAchievements: '成就',
     navPublish: '游戏上架',
@@ -269,47 +274,47 @@ export const TRANSLATIONS: Record<SupportedLocale, Translations> = {
     adFreeActive: '已免广告',
     loginBtn: '登录账号',
     logoutTitle: '退出登录',
-    gameTitle: '磨圆石头滚出去',
-    gameSubtitle: '免费 3D 磨石头滚动网页小游戏',
+    gameTitle: '软件工程师：Code Review',
+    gameSubtitle: '免费原创职业体验小游戏',
     gameDescription:
-      '用三种工具把凹凸不平的原石削圆、磨平、抛光，再从走廊斜坡滚出去比拼距离。会露出孔雀石、青金石等 9 种矿物，免下载免注册、即开即玩的免费网页小游戏。',
-    playCountTag: '34万次游玩',
+      '化身资深软件工程师，审查来自团队的 Pull Request！在代码片段中找出所有真正的 Bug 与安全漏洞。给正确回应加分并累积连击，给错误回应或重复留言都会立即扣分！',
+    originalTag: '100% 原创职业体验',
     freeNoRegTag: '免费・免注册',
     highScoreTag: '高分挑战',
-    physicsTag: '物理・平衡',
-    rewardedAdsTag: '含激励广告',
+    careerTag: '科技・工程',
+    rewardedAdsTag: '含奖励提示',
     favoriteBtn: '收藏',
     favoritedBtn: '已收藏',
     shareBtn: '分享',
-    tabHowto: '玩法',
+    tabHowto: '玩法与规则',
     tabAchievements: '成就',
     tabLeaderboard: '排行榜',
     tabFaq: '问答',
     tabAbout: '关于游戏',
-    howtoTitle: '磨圆石头滚出去的玩法与操作',
+    howtoTitle: '如何进行 Code Review 挑战',
     howtoP1:
-      '在石头上拖拽可以打磨和抛光，拖拽背景可以转动石头。用「粗磨」「细磨」「抛光」做出又大又圆、表面光滑的球，然后按下「滚出去」。',
+      '每回合会显示一张真实的 Pull Request 代码片段（涵盖 TypeScript、JavaScript、React、Python 与 SQL）。从下方的审查选项中点选真正的问题。',
     howtoP2:
-      '在结果画面按「继续打磨」，可以反复修整同一块石头；使用「显示凸起」（观看激励广告）可以用红色确认需要打磨的位置。',
-    factorsTitle: '决定滚动距离的三要素',
-    factor1Title: '1. 圆度（Roundness）',
-    factor1Desc: '越接近正球体，滚动时就越不会晃动偏离，能把所有动能转化为向前距离。',
-    factor2Title: '2. 光滑度（Smoothness）',
-    factor2Desc: '用抛光让矿物表面像镜子一样光滑，能大幅减少走廊滚动时的摩擦力。',
-    factor3Title: '3. 直径（Diameter）',
-    factor3Desc: '千万别磨太小！保有足够体积与重量，斜坡滚出时才更有惯性。',
+      '找出全部问题即可 Approve 并进入下一题；卡关时可使用「提示行号」（观看短激励广告）标出可疑代码行。',
+    rulesTitle: '实时评分与扣分机制',
+    rule1Title: '✓ 找到正确问题：+100 分（含连击加成）',
+    rule1Desc: '连续答对会触发 Combo 加成（每段连击额外 +20 分），并在画面实时弹出绿色得分反馈。',
+    rule2Title: '✗ 错误回应（误报）：-50 分',
+    rule2Desc: '提出不存在的问题会扣除 50 分，触发红色震动反馈并重置连击。',
+    rule3Title: '⚠ 重复回应：-30 分',
+    rule3Desc: '点击已经提交过的留言选项会扣除 30 分，并显示橙黄色警告提示。',
     faqTitle: '常见问题',
-    aboutTitle: '关于磨圆石头滚出去',
-    relatedGamesTitle: '同类型与社区上架游戏',
+    aboutTitle: '关于「软件工程师：Code Review」',
+    relatedGamesTitle: '更多职业体验与社区上架游戏',
     publishMyGame: '上架我的游戏',
-    allGamesLink: '免费网页小游戏一览 →',
+    allGamesLink: '浏览全部职业游戏 →',
     periodToday: '今日',
     periodWeek: '本周',
     periodAll: '总榜',
     viewFullLeaderboard: '查看完整排行榜 →',
-    viewAllAchievements: '查看全部成就与矿物图鉴',
+    viewAllAchievements: '查看全部职业成就',
     footerDesc:
-      '免费即开即玩的 3D / HTML5 网页小游戏平台。支持 Three.js 实时打磨物理、9 种矿物图鉴、激励广告、Google 登录与社区游戏上架。',
+      '专注于原创「职业体验」的网页小游戏平台。通过互动模拟感受软件工程师、医护、设计与法务等职业的真实日常。',
   },
 };
 

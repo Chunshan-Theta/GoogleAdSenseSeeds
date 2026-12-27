@@ -1,9 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import Head from 'next/head';
 import Link from 'next/link';
 import { Trophy } from 'lucide-react';
-import { MINERAL_MAP } from '../lib/constants';
 import type { LeaderboardEntry } from '../lib/types';
+import { SeoHead } from '../components/SeoHead';
 
 export default function LeaderboardPage() {
   const [period, setPeriod] = useState<'today' | 'week' | 'all'>('all');
@@ -12,7 +11,7 @@ export default function LeaderboardPage() {
 
   useEffect(() => {
     setLoading(true);
-    fetch(`/api/leaderboard?game=marumete-korogashite&period=${period}`)
+    fetch(`/api/leaderboard?game=code-review&period=${period}`)
       .then((r) => r.json())
       .then((d) => setEntries(Array.isArray(d.entries) ? d.entries : []))
       .catch(() => setEntries([]))
@@ -21,9 +20,11 @@ export default function LeaderboardPage() {
 
   return (
     <>
-      <Head>
-        <title>全球分數排行榜 | CAEN Games</title>
-      </Head>
+      <SeoHead
+        title="Code Review 全球排行榜 | JobCraft 職感工坊"
+        description="查看軟體工程師 Code Review 職業體驗遊戲的今日、本週與總榜最高分紀錄。"
+        path="/leaderboard"
+      />
       <div className="container" style={{ padding: '28px 20px 44px' }}>
         <div
           style={{
@@ -38,13 +39,13 @@ export default function LeaderboardPage() {
           <div>
             <h1 className="game-title" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               <Trophy size={30} style={{ color: 'var(--gold)' }} />
-              <span>磨圓石頭滾出去 排行榜</span>
+              <span>軟體工程師：Code Review 排行榜</span>
             </h1>
             <p style={{ margin: '6px 0 0', color: 'var(--ink-secondary)' }}>
-              無論是重新修整後的紀錄，還是使用凸起標紅引導的紀錄，皆計入排行榜。
+              找對問題 +100 分（連擊加成），誤報 -50 分，重複留言 -30 分。
             </p>
           </div>
-          <Link href="/zh-hant/marumete-korogashite" className="btn btn-primary">
+          <Link href="/zh-hant/code-review" className="btn btn-primary">
             立即挑戰
           </Link>
         </div>
@@ -77,48 +78,37 @@ export default function LeaderboardPage() {
                   <tr>
                     <th>名次</th>
                     <th>玩家</th>
-                    <th>滾動距離</th>
-                    <th>礦物</th>
-                    <th>圓度</th>
-                    <th>直徑</th>
-                    <th>光滑度</th>
-                    <th>引導</th>
+                    <th>總分</th>
+                    <th>評級</th>
+                    <th>抓蟲數</th>
+                    <th>誤報</th>
+                    <th>重複</th>
+                    <th>提示</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {entries.map((e, i) => {
-                    const m = MINERAL_MAP[e.mineralId];
-                    return (
-                      <tr key={e.id}>
-                        <td>
-                          <span className={`lb-rank ${i < 3 ? `lb-rank-${i + 1}` : ''}`}>
-                            {i + 1}
-                          </span>
-                        </td>
-                        <td style={{ fontWeight: 700 }}>{e.playerName}</td>
-                        <td style={{ fontWeight: 900, color: 'var(--accent)' }}>
-                          {e.distance.toFixed(1)}m
-                        </td>
-                        <td>
-                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                            <span
-                              className="hud-mineral-dot"
-                              style={{ background: m?.baseHex ?? '#777' }}
-                            />
-                            <span>{m?.name ?? '原石'}</span>
-                          </span>
-                        </td>
-                        <td>{e.roundness}%</td>
-                        <td>{e.diameter}cm</td>
-                        <td>{e.smoothness}%</td>
-                        <td>
-                          <span className={`tag ${e.usedGuide ? 'tag-gold' : 'tag-jade'}`}>
-                            {e.usedGuide ? '有使用' : '純手動'}
-                          </span>
-                        </td>
-                      </tr>
-                    );
-                  })}
+                  {entries.map((e, i) => (
+                    <tr key={e.id}>
+                      <td>
+                        <span className={`lb-rank ${i < 3 ? `lb-rank-${i + 1}` : ''}`}>
+                          {i + 1}
+                        </span>
+                      </td>
+                      <td style={{ fontWeight: 700 }}>{e.playerName}</td>
+                      <td style={{ fontWeight: 900, color: 'var(--accent)' }}>{e.score}</td>
+                      <td>
+                        <span className="tag tag-gold">{e.rankGrade}</span>
+                      </td>
+                      <td>{e.issuesFound}</td>
+                      <td>{e.wrongCount}</td>
+                      <td>{e.duplicateCount}</td>
+                      <td>
+                        <span className={`tag ${e.usedHint ? 'tag-gold' : 'tag-jade'}`}>
+                          {e.usedHint ? '有使用' : '純靠實力'}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>

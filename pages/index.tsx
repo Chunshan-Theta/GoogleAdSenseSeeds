@@ -1,6 +1,6 @@
 import React from 'react';
-import { MarumetePageContent } from '../components/MarumetePageContent';
+import { CodeReviewPageContent } from '../components/CodeReviewPageContent';
 
 export default function HomePage() {
-  return <MarumetePageContent />;
+  return <CodeReviewPageContent />;
 }

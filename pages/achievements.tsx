@@ -1,18 +1,20 @@
 import React from 'react';
-import Head from 'next/head';
 import Link from 'next/link';
-import { Award, Gem } from 'lucide-react';
-import { ACHIEVEMENTS, MINERALS } from '../lib/constants';
+import { Award } from 'lucide-react';
+import { ACHIEVEMENTS } from '../lib/constants';
 import { useApp } from '../components/AppContext';
+import { SeoHead } from '../components/SeoHead';
 
 export default function AchievementsPage() {
   const { progress } = useApp();
 
   return (
     <>
-      <Head>
-        <title>成就與 9 種礦物圖鑑 | CAEN Games</title>
-      </Head>
+      <SeoHead
+        title="職業成就徽章 | JobCraft 職感工坊"
+        description="解鎖你的軟體工程師 Code Review 成就徽章，從新人審查員一路晉升到 Principal Engineer。"
+        path="/achievements"
+      />
       <div className="container" style={{ padding: '28px 20px 44px' }}>
         <div
           style={{
@@ -25,20 +27,20 @@ export default function AchievementsPage() {
           }}
         >
           <div>
-            <h1 className="game-title">成就與礦物圖鑑</h1>
+            <h1 className="game-title">職業成就徽章</h1>
             <p style={{ margin: '6px 0 0', color: 'var(--ink-secondary)' }}>
-              目前最佳紀錄 {progress.bestDistance.toFixed(1)}m • 已收集 {progress.discoveredMinerals.length} / 9 種礦物 • 已解鎖 {progress.unlockedAchievements.length} / {ACHIEVEMENTS.length} 個成就
+              最高紀錄 {progress.bestScore} 分 • 完成 {progress.totalPrsReviewed} 張 PR • 零失誤審查 {progress.perfectReviews} 次 • 最高連擊 {progress.maxCombo}x
             </p>
           </div>
-          <Link href="/zh-hant/marumete-korogashite" className="btn btn-primary">
-            回去磨石頭
+          <Link href="/zh-hant/code-review" className="btn btn-primary">
+            繼續審查 PR
           </Link>
         </div>
 
-        <section style={{ marginBottom: 34 }}>
+        <section>
           <h2 className="section-title">
             <Award size={20} style={{ color: 'var(--gold)' }} />
-            成就列表
+            成就列表（已解鎖 {progress.unlockedAchievements.length} / {ACHIEVEMENTS.length}）
           </h2>
           <div className="grid-2">
             {ACHIEVEMENTS.map((ach) => {
@@ -60,42 +62,6 @@ export default function AchievementsPage() {
                       獲得率 {ach.unlockRate} • {ach.rarityLabel}
                     </span>
                   </div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        <section>
-          <h2 className="section-title">
-            <Gem size={20} style={{ color: 'var(--jade)' }} />
-            9 種礦物圖鑑
-          </h2>
-          <div className="mineral-grid">
-            {MINERALS.map((m) => {
-              const found = progress.discoveredMinerals.includes(m.id);
-              return (
-                <div key={m.id} className="mineral-card">
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <div
-                      className={`mineral-orb ${found ? '' : 'locked'}`}
-                      style={{
-                        background: `radial-gradient(circle at 32% 30%, ${m.accentHex}, ${m.baseHex} 55%, ${m.veinHex})`,
-                      }}
-                    />
-                    <span className={`tag ${found ? 'tag-jade' : ''}`}>
-                      {found ? '已發現' : m.rarity}
-                    </span>
-                  </div>
-                  <div>
-                    <div style={{ fontWeight: 900, fontSize: '1.02rem' }}>{m.name}</div>
-                    <div style={{ fontSize: '0.76rem', color: 'var(--ink-muted)', fontWeight: 700 }}>
-                      {m.nameEn} • 發現率 {m.unlockRate}%
-                    </div>
-                  </div>
-                  <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--ink-secondary)' }}>
-                    {found ? m.description : '打磨原石外皮並滾動結算後即可登錄圖鑑。'}
-                  </p>
                 </div>
               );
             })}

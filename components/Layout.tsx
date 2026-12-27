@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import {
-  Shuffle,
   Crown,
   LogIn,
   LogOut,
@@ -11,14 +10,13 @@ import {
   UploadCloud,
   Trophy,
   Award,
-  Gamepad2,
+  Briefcase,
   Globe,
 } from 'lucide-react';
 import { useApp } from './AppContext';
 import { AuthModal } from './AuthModal';
 import { RewardedAdModal } from './RewardedAdModal';
 import { AdFreeModal } from './AdFreeModal';
-import { SEED_GAMES } from '../lib/constants';
 import { SUPPORTED_LOCALES, type SupportedLocale } from '../lib/i18n';
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -27,18 +25,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
     useApp();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const handleRandomGame = () => {
-    const pick = SEED_GAMES[Math.floor(Math.random() * SEED_GAMES.length)];
-    if (pick.slug === 'marumete-korogashite') {
-      router.push('/zh-hant/marumete-korogashite');
-    } else {
-      router.push(`/games/${pick.slug}`);
-    }
-    setMobileOpen(false);
-  };
-
   const navItems = [
-    { href: '/games', label: t.navGames, icon: Gamepad2 },
+    { href: '/games', label: t.navGames, icon: Briefcase },
     { href: '/leaderboard', label: t.navLeaderboard, icon: Trophy },
     { href: '/achievements', label: t.navAchievements, icon: Award },
     { href: '/publish', label: t.navPublish, icon: UploadCloud, accent: true },
@@ -47,7 +35,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const handleLocaleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const next = e.target.value as SupportedLocale;
     const isGameRoute =
-      router.pathname === '/' || router.pathname.endsWith('/marumete-korogashite');
+      router.pathname === '/' || router.pathname.endsWith('/code-review');
     setLocale(next, isGameRoute);
   };
 
@@ -57,8 +45,16 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <div className="container header-inner">
           <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
             <Link href="/" className="brand-link">
-              <span className="brand-mark">C</span>
-              <span>CAEN Games</span>
+              <span
+                className="brand-mark"
+                style={{
+                  background: 'linear-gradient(135deg, #0f172a 0%, #0ea5e9 100%)',
+                  boxShadow: '0 3px 10px rgba(14, 165, 233, 0.3)',
+                }}
+              >
+                J
+              </span>
+              <span>{t.brandName}</span>
             </Link>
 
             <nav className="nav-links" aria-label="主導覽">
@@ -77,11 +73,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </div>
 
           <div className="header-actions">
-            <button className="btn btn-ghost hide-tablet" onClick={handleRandomGame} title={t.randomGame}>
-              <Shuffle size={15} />
-              <span>{t.randomGame}</span>
-            </button>
-
             <button className="btn btn-gold btn-sm hide-tablet" onClick={openAdFreeModal}>
               <Crown size={14} />
               <span>{user?.adFree ? t.adFreeActive : t.adFreeCta}</span>
@@ -189,14 +180,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
               <Crown size={16} />
               <span>{user?.adFree ? t.adFreeActive : t.adFreeCta}</span>
             </button>
-            <button
-              className="btn btn-ghost"
-              style={{ justifyContent: 'flex-start' }}
-              onClick={handleRandomGame}
-            >
-              <Shuffle size={16} />
-              <span>{t.randomGame}</span>
-            </button>
           </div>
         )}
       </header>
@@ -207,15 +190,22 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <div className="container footer-grid">
           <div>
             <div className="brand-link" style={{ marginBottom: 8 }}>
-              <span className="brand-mark">C</span>
-              <span>CAEN Games</span>
+              <span
+                className="brand-mark"
+                style={{
+                  background: 'linear-gradient(135deg, #0f172a 0%, #0ea5e9 100%)',
+                }}
+              >
+                J
+              </span>
+              <span>{t.brandName}</span>
             </div>
             <p style={{ margin: 0, maxWidth: 380 }}>{t.footerDesc}</p>
           </div>
           <div>
             <h4 style={{ margin: '0 0 10px', color: 'var(--ink)' }}>Explore</h4>
             <div style={{ display: 'grid', gap: 6 }}>
-              <Link href="/zh-hant/marumete-korogashite">{t.gameTitle}</Link>
+              <Link href="/zh-hant/code-review">{t.gameTitle}</Link>
               <Link href="/games">{t.allGamesLink}</Link>
               <Link href="/leaderboard">{t.navLeaderboard}</Link>
               <Link href="/achievements">{t.navAchievements}</Link>

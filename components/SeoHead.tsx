@@ -24,7 +24,7 @@ export function SeoHead({
   path = '/',
   locale = 'zh-hant',
   includeAlternates = false,
-  keywords = '磨圓石頭滾出去, 丸めて転がして, Three.js 3D game, browser game, 免費網頁小遊戲, stone polishing game, HTML5 games',
+  keywords = 'JobCraft 職感工坊, 軟體工程師 Code Review 遊戲, 職業體驗小遊戲, Pull Request 練習, 網頁遊戲',
   jsonLd,
 }: SeoHeadProps) {
   const baseUrl = getSiteBaseUrl();
@@ -39,8 +39,8 @@ export function SeoHead({
       <meta name="keywords" content={keywords} />
       <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
       <meta name="googlebot" content="index, follow" />
-      <meta name="author" content="CAEN Games" />
-      <meta name="theme-color" content="#d96b43" />
+      <meta name="author" content="JobCraft 職感工坊" />
+      <meta name="theme-color" content="#0f172a" />
 
       <link rel="canonical" href={canonicalUrl} />
 
@@ -57,14 +57,14 @@ export function SeoHead({
           <link
             rel="alternate"
             hrefLang="x-default"
-            href={`${baseUrl}/zh-hant/marumete-korogashite`}
+            href={`${baseUrl}/zh-hant/code-review`}
           />
         </>
       )}
 
       {/* Open Graph */}
       <meta property="og:type" content="website" />
-      <meta property="og:site_name" content="CAEN Games" />
+      <meta property="og:site_name" content="JobCraft 職感工坊" />
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />
       <meta property="og:url" content={canonicalUrl} />

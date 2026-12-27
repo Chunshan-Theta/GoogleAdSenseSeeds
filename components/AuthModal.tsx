@@ -23,7 +23,7 @@ export function AuthModal() {
   const googleBtnRef = useRef<HTMLDivElement>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [demoName, setDemoName] = useState('石頭小工匠');
+  const [demoName, setDemoName] = useState('實習工程師');
   const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
 
   useEffect(() => {
@@ -89,8 +89,8 @@ export function AuthModal() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           demo: true,
-          name: demoName.trim() || '石頭小工匠',
-          email: 'demo-player@caen-clone.local',
+          name: demoName.trim() || '實習工程師',
+          email: 'demo-player@jobcraft.local',
         }),
       });
       const data = await res.json();
@@ -114,7 +114,7 @@ export function AuthModal() {
 
         <h2 style={{ margin: '0 0 6px', fontSize: '1.3rem', fontWeight: 900 }}>登入帳號</h2>
         <p style={{ margin: '0 0 18px', fontSize: '0.88rem', color: 'var(--ink-secondary)' }}>
-          使用 Google 帳號登入後，即可同步最高分與 9 種礦物圖鑑、提交排行榜紀錄，並上架你自己的網頁遊戲。
+          使用 Google 帳號登入後，即可同步最高分與職業成就、提交 Code Review 排行榜紀錄，並上架你自己的原創遊戲。
         </p>
 
         {clientId ? (

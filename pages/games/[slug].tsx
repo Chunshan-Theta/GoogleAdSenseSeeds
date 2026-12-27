@@ -1,11 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { Heart, Share2, ArrowLeft, Sparkles } from 'lucide-react';
-import { MarumetePageContent } from '../../components/MarumetePageContent';
-import { MiniCanvasGame } from '../../components/MiniCanvasGame';
+import { Heart, Share2, ArrowLeft, Clock } from 'lucide-react';
+import { CodeReviewPageContent } from '../../components/CodeReviewPageContent';
 import { useApp } from '../../components/AppContext';
+import { SeoHead } from '../../components/SeoHead';
 import type { GameItem } from '../../lib/types';
 
 export default function DynamicGamePage() {
@@ -18,7 +17,7 @@ export default function DynamicGamePage() {
 
   useEffect(() => {
     if (!slug || typeof slug !== 'string') return;
-    if (slug === 'marumete-korogashite') {
+    if (slug === 'code-review') {
       setLoading(false);
       return;
     }
@@ -30,19 +29,13 @@ export default function DynamicGamePage() {
         const d = await r.json();
         if (!r.ok) throw new Error(d.error || '找不到此遊戲');
         setGame(d.game);
-        // Increment play count asynchronously
-        fetch(`/api/games/${encodeURIComponent(slug)}`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ incrementPlay: true }),
-        }).catch(() => {});
       })
       .catch((err) => setError(err instanceof Error ? err.message : '載入失敗'))
       .finally(() => setLoading(false));
   }, [slug]);
 
-  if (slug === 'marumete-korogashite') {
-    return <MarumetePageContent />;
+  if (slug === 'code-review') {
+    return <CodeReviewPageContent />;
   }
 
   if (loading) {
@@ -58,7 +51,7 @@ export default function DynamicGamePage() {
       <div className="container" style={{ padding: '48px 20px', textAlign: 'center' }}>
         <h1>{error || '找不到此遊戲'}</h1>
         <Link href="/games" className="btn btn-primary">
-          返回遊戲一覽
+          返回職業遊戲一覽
         </Link>
       </div>
     );
@@ -68,15 +61,16 @@ export default function DynamicGamePage() {
 
   return (
     <>
-      <Head>
-        <title>{game.title} | CAEN Games</title>
-        <meta name="description" content={game.description} />
-      </Head>
+      <SeoHead
+        title={`${game.title} | JobCraft 職感工坊`}
+        description={game.description}
+        path={`/games/${game.slug}`}
+      />
       <div className="container" style={{ padding: '18px 20px 40px' }}>
         <div style={{ marginBottom: 12 }}>
           <Link href="/games" className="btn btn-ghost btn-sm">
             <ArrowLeft size={14} />
-            <span>返回全部遊戲</span>
+            <span>返回職業遊戲一覽</span>
           </Link>
         </div>
 
@@ -91,36 +85,33 @@ export default function DynamicGamePage() {
             />
           </div>
         ) : (
-          <MiniCanvasGame
-            title={game.title}
-            emoji={game.coverEmoji}
-            slug={game.slug}
-            hasRewardedAds={game.hasRewardedAds}
-          />
+          <div className="card" style={{ padding: '48px 24px', textAlign: 'center' }}>
+            <div style={{ fontSize: '4rem', marginBottom: 10 }}>{game.coverEmoji}</div>
+            <h2 style={{ margin: '0 0 8px', fontSize: '1.5rem', fontWeight: 900 }}>{game.title}</h2>
+            <p style={{ margin: '0 0 18px', color: 'var(--ink-secondary)' }}>{game.description}</p>
+            <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
+              <span className="tag tag-gold">
+                <Clock size={14} /> 企劃與關卡設計中，敬請期待
+              </span>
+              <Link href="/zh-hant/code-review" className="btn btn-primary">
+                先體驗：軟體工程師 Code Review
+              </Link>
+            </div>
+          </div>
         )}
 
         <div className="game-meta-bar">
           <div>
             <h1 className="game-title">{game.title}</h1>
             <div className="game-tags">
-              <span className="tag tag-accent">{game.playCount.toLocaleString()} 次遊玩</span>
               <span className="tag">{game.categoryLabel}</span>
-              {game.hasRewardedAds && (
-                <span className="tag tag-gold">
-                  <Sparkles size={12} /> 含獎勵廣告
-                </span>
-              )}
               {game.tags.map((t) => (
                 <span key={t} className="tag">
                   {t}
                 </span>
               ))}
             </div>
-            <p style={{ margin: '12px 0 0', maxWidth: 720, color: 'var(--ink-secondary)' }}>
-              {game.description}
-            </p>
           </div>
-
           <div style={{ display: 'flex', gap: 8 }}>
             <button
               className={`btn ${isFav ? 'btn-primary' : 'btn-secondary'}`}
@@ -139,36 +130,6 @@ export default function DynamicGamePage() {
               <Share2 size={16} />
               <span>分享</span>
             </button>
-          </div>
-        </div>
-
-        <div className="grid-2">
-          <div className="card">
-            <h2 className="section-title">操作與玩法</h2>
-            <p style={{ margin: 0, color: 'var(--ink-secondary)' }}>{game.controls}</p>
-          </div>
-          <div className="card">
-            <h2 className="section-title">遊戲資訊</h2>
-            <table className="lb-table">
-              <tbody>
-                <tr>
-                  <th>開發者</th>
-                  <td>{game.developer}</td>
-                </tr>
-                <tr>
-                  <th>上架日期</th>
-                  <td>{game.releaseDate}</td>
-                </tr>
-                <tr>
-                  <th>支援裝置</th>
-                  <td>{game.supportedDevices}</td>
-                </tr>
-                <tr>
-                  <th>直播政策</th>
-                  <td>{game.streamingPolicy}</td>
-                </tr>
-              </tbody>
-            </table>
           </div>
         </div>
       </div>

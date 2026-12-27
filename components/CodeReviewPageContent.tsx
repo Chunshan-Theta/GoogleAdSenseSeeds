@@ -1,42 +1,16 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import dynamic from 'next/dynamic';
-import { Heart, Share2, Trophy, ArrowRight, Play, Sparkles } from 'lucide-react';
-import {
-  ACHIEVEMENTS,
-  FAQ_ITEMS,
-  MINERAL_MAP,
-  SEED_GAMES,
-} from '../lib/constants';
+import { Heart, Share2, Trophy, ArrowRight, Play, Sparkles, Clock } from 'lucide-react';
+import { ACHIEVEMENTS, FAQ_ITEMS, SEED_GAMES } from '../lib/constants';
 import { LOCALE_MAP, TRANSLATIONS, type SupportedLocale } from '../lib/i18n';
 import type { GameItem, LeaderboardEntry } from '../lib/types';
 import { useApp } from './AppContext';
+import { CodeReviewGame } from './CodeReviewGame';
 import { SeoHead, getSiteBaseUrl } from './SeoHead';
-
-const MarumeteGame = dynamic(
-  () => import('./MarumeteGame').then((mod) => mod.MarumeteGame),
-  {
-    ssr: false,
-    loading: () => (
-      <div
-        className="game-shell"
-        style={{
-          height: 520,
-          display: 'grid',
-          placeItems: 'center',
-          color: '#fff',
-          fontWeight: 700,
-        }}
-      >
-        正在載入 3D 磨石工作台...
-      </div>
-    ),
-  },
-);
 
 type TabKey = 'howto' | 'achievements' | 'leaderboard' | 'faq' | 'about';
 
-export function MarumetePageContent({ forcedLocale }: { forcedLocale?: SupportedLocale }) {
+export function CodeReviewPageContent({ forcedLocale }: { forcedLocale?: SupportedLocale }) {
   const { locale: ctxLocale, progress, toggleFavorite, showToast } = useApp();
   const activeLocale = forcedLocale ?? ctxLocale;
   const t = TRANSLATIONS[activeLocale];
@@ -48,12 +22,12 @@ export function MarumetePageContent({ forcedLocale }: { forcedLocale?: Supported
   const [loadingLb, setLoadingLb] = useState(false);
   const [relatedGames, setRelatedGames] = useState<GameItem[]>(SEED_GAMES.slice(1));
 
-  const isFav = progress.favorites.includes('marumete-korogashite');
+  const isFav = progress.favorites.includes('code-review');
 
   const fetchLeaderboard = useCallback(async (p: 'today' | 'week' | 'all') => {
     setLoadingLb(true);
     try {
-      const res = await fetch(`/api/leaderboard?game=marumete-korogashite&period=${p}`);
+      const res = await fetch(`/api/leaderboard?game=code-review&period=${p}`);
       const data = await res.json();
       setEntries(Array.isArray(data.entries) ? data.entries : []);
     } catch {
@@ -68,13 +42,11 @@ export function MarumetePageContent({ forcedLocale }: { forcedLocale?: Supported
   }, [period, fetchLeaderboard]);
 
   useEffect(() => {
-    fetch('/api/games?status=published')
+    fetch('/api/games?status=all')
       .then((r) => r.json())
       .then((d) => {
         if (Array.isArray(d.games)) {
-          setRelatedGames(
-            d.games.filter((g: GameItem) => g.slug !== 'marumete-korogashite').slice(0, 6),
-          );
+          setRelatedGames(d.games.filter((g: GameItem) => g.slug !== 'code-review').slice(0, 6));
         }
       })
       .catch(() => {});
@@ -82,7 +54,7 @@ export function MarumetePageContent({ forcedLocale }: { forcedLocale?: Supported
 
   const handleShare = async () => {
     const shareData = {
-      title: `${t.gameTitle} - ${t.gameSubtitle}`,
+      title: `${t.gameTitle} | ${t.brandName}`,
       text: t.gameDescription,
       url: typeof window !== 'undefined' ? window.location.href : '',
     };
@@ -91,10 +63,10 @@ export function MarumetePageContent({ forcedLocale }: { forcedLocale?: Supported
         await navigator.share(shareData);
       } else {
         await navigator.clipboard.writeText(shareData.url);
-        showToast('URL Copied!');
+        showToast('已複製遊戲網址');
       }
     } catch {
-      // user canceled
+      // canceled
     }
   };
 
@@ -104,22 +76,21 @@ export function MarumetePageContent({ forcedLocale }: { forcedLocale?: Supported
       '@context': 'https://schema.org',
       '@type': 'VideoGame',
       name: t.gameTitle,
-      alternateName: ['磨圓石頭滾出去', '丸めて転がして', 'Marumete Korogashite', 'Polish & Roll'],
       description: t.gameDescription,
       url: `${baseUrl}${localeInfo.routePath}`,
       inLanguage: localeInfo.htmlLang,
-      genre: ['Physics', 'Simulation', 'Casual', '3D Browser Game'],
+      genre: ['Educational', 'Simulation', 'Career Experience', 'Coding Quiz'],
       playMode: 'SinglePlayer',
       applicationCategory: 'Game',
       operatingSystem: 'Any (Web Browser)',
       offers: {
         '@type': 'Offer',
         price: '0',
-        priceCurrency: 'JPY',
+        priceCurrency: 'TWD',
       },
       publisher: {
         '@type': 'Organization',
-        name: 'CAEN Games',
+        name: t.brandName,
         url: baseUrl,
       },
     },
@@ -138,7 +109,7 @@ export function MarumetePageContent({ forcedLocale }: { forcedLocale?: Supported
     {
       '@context': 'https://schema.org',
       '@type': 'WebSite',
-      name: 'CAEN Games',
+      name: t.brandName,
       url: baseUrl,
       potentialAction: {
         '@type': 'SearchAction',
@@ -151,17 +122,18 @@ export function MarumetePageContent({ forcedLocale }: { forcedLocale?: Supported
   return (
     <>
       <SeoHead
-        title={`${t.gameTitle} - ${t.gameSubtitle} | CAEN Games`}
+        title={`${t.gameTitle} - ${t.gameSubtitle} | ${t.brandName}`}
         description={t.gameDescription}
         path={localeInfo.routePath}
         locale={activeLocale}
         includeAlternates
+        keywords="軟體工程師, Code Review 遊戲, 職業體驗小遊戲, PR Review, Pull Request 練習, 資安漏洞, Bug 尋找, JobCraft 職感工坊"
         jsonLd={structuredData}
       />
 
       <div className="container" style={{ paddingBottom: 32 }}>
-        {/* 3D Interactive Game Canvas */}
-        <MarumeteGame
+        {/* Main Interactive Career Game */}
+        <CodeReviewGame
           onScoreSubmitted={() => fetchLeaderboard(period)}
           onViewLeaderboard={() => {
             setActiveTab('leaderboard');
@@ -174,10 +146,10 @@ export function MarumetePageContent({ forcedLocale }: { forcedLocale?: Supported
           <div>
             <h1 className="game-title">{t.gameTitle}</h1>
             <div className="game-tags">
-              <span className="tag tag-accent">{t.playCountTag}</span>
+              <span className="tag tag-accent">{t.originalTag}</span>
               <span className="tag tag-jade">{t.freeNoRegTag}</span>
               <span className="tag">{t.highScoreTag}</span>
-              <span className="tag">{t.physicsTag}</span>
+              <span className="tag">{t.careerTag}</span>
               <span className="tag tag-gold">
                 <Sparkles size={12} /> {t.rewardedAdsTag}
               </span>
@@ -197,7 +169,7 @@ export function MarumetePageContent({ forcedLocale }: { forcedLocale?: Supported
           <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
             <button
               className={`btn ${isFav ? 'btn-primary' : 'btn-secondary'}`}
-              onClick={() => toggleFavorite('marumete-korogashite')}
+              onClick={() => toggleFavorite('code-review')}
             >
               <Heart size={16} fill={isFav ? 'currentColor' : 'none'} />
               <span>{isFav ? t.favoritedBtn : t.favoriteBtn}</span>
@@ -230,7 +202,6 @@ export function MarumetePageContent({ forcedLocale }: { forcedLocale?: Supported
           ))}
         </div>
 
-        {/* Tab Content */}
         {activeTab === 'howto' && (
           <div className="grid-2">
             <div className="card">
@@ -238,26 +209,25 @@ export function MarumetePageContent({ forcedLocale }: { forcedLocale?: Supported
               <p style={{ margin: '0 0 12px', color: 'var(--ink-secondary)' }}>{t.howtoP1}</p>
               <p style={{ margin: 0, color: 'var(--ink-secondary)' }}>{t.howtoP2}</p>
             </div>
-
             <div className="card">
-              <h2 className="section-title">{t.factorsTitle}</h2>
+              <h2 className="section-title">{t.rulesTitle}</h2>
               <div style={{ display: 'grid', gap: 12 }}>
                 <div>
-                  <strong style={{ color: 'var(--jade)' }}>{t.factor1Title}</strong>
+                  <strong style={{ color: 'var(--jade)' }}>{t.rule1Title}</strong>
                   <p style={{ margin: '2px 0 0', fontSize: '0.88rem', color: 'var(--ink-secondary)' }}>
-                    {t.factor1Desc}
+                    {t.rule1Desc}
                   </p>
                 </div>
                 <div>
-                  <strong style={{ color: '#2b59c3' }}>{t.factor2Title}</strong>
+                  <strong style={{ color: '#dc2626' }}>{t.rule2Title}</strong>
                   <p style={{ margin: '2px 0 0', fontSize: '0.88rem', color: 'var(--ink-secondary)' }}>
-                    {t.factor2Desc}
+                    {t.rule2Desc}
                   </p>
                 </div>
                 <div>
-                  <strong style={{ color: 'var(--accent)' }}>{t.factor3Title}</strong>
+                  <strong style={{ color: '#b45309' }}>{t.rule3Title}</strong>
                   <p style={{ margin: '2px 0 0', fontSize: '0.88rem', color: 'var(--ink-secondary)' }}>
-                    {t.factor3Desc}
+                    {t.rule3Desc}
                   </p>
                 </div>
               </div>
@@ -278,7 +248,7 @@ export function MarumetePageContent({ forcedLocale }: { forcedLocale?: Supported
               }}
             >
               <h2 className="section-title" style={{ margin: 0 }}>
-                {t.tabAchievements} ({progress.discoveredMinerals.length} / 9)
+                {t.tabAchievements}（最高分 {progress.bestScore}）
               </h2>
               <Link href="/achievements" className="btn btn-secondary btn-sm">
                 <span>{t.viewAllAchievements}</span>
@@ -289,23 +259,20 @@ export function MarumetePageContent({ forcedLocale }: { forcedLocale?: Supported
               {ACHIEVEMENTS.slice(0, 3).map((ach) => {
                 const unlocked = progress.unlockedAchievements.includes(ach.id);
                 return (
-                  <div
-                    key={ach.id}
-                    className={`achievement-card ${unlocked ? 'unlocked' : ''}`}
-                  >
+                  <div key={ach.id} className={`achievement-card ${unlocked ? 'unlocked' : ''}`}>
                     <div className={`tier-badge tier-${ach.tier}`}>{ach.tier}</div>
                     <div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
                         <strong style={{ fontSize: '0.96rem' }}>{ach.title}</strong>
                         <span className={`tag ${unlocked ? 'tag-jade' : ''}`}>
-                          {unlocked ? '✓' : '—'}
+                          {unlocked ? '已獲得' : '未獲得'}
                         </span>
                       </div>
                       <p style={{ margin: '4px 0 6px', fontSize: '0.82rem', color: 'var(--ink-secondary)' }}>
                         {ach.description}
                       </p>
                       <span style={{ fontSize: '0.75rem', color: 'var(--ink-muted)', fontWeight: 700 }}>
-                        {ach.unlockRate} • {ach.rarityLabel}
+                        獲得率 {ach.unlockRate} • {ach.rarityLabel}
                       </span>
                     </div>
                   </div>
@@ -349,50 +316,41 @@ export function MarumetePageContent({ forcedLocale }: { forcedLocale?: Supported
             </div>
 
             {loadingLb ? (
-              <p style={{ color: 'var(--ink-muted)' }}>Loading...</p>
+              <p style={{ color: 'var(--ink-muted)' }}>載入中...</p>
             ) : entries.length === 0 ? (
-              <p style={{ color: 'var(--ink-muted)' }}>No records yet.</p>
+              <p style={{ color: 'var(--ink-muted)' }}>此區間尚無紀錄，快來挑戰第一名！</p>
             ) : (
               <div style={{ overflowX: 'auto' }}>
                 <table className="lb-table">
                   <thead>
                     <tr>
-                      <th>#</th>
-                      <th>Player</th>
-                      <th>Distance</th>
-                      <th>Mineral</th>
-                      <th>Roundness</th>
-                      <th>Smoothness</th>
+                      <th>排名</th>
+                      <th>玩家</th>
+                      <th>分數</th>
+                      <th>評級</th>
+                      <th>抓蟲數</th>
+                      <th>誤報</th>
+                      <th>重複</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {entries.slice(0, 10).map((e, i) => {
-                      const m = MINERAL_MAP[e.mineralId];
-                      return (
-                        <tr key={e.id}>
-                          <td>
-                            <span className={`lb-rank ${i < 3 ? `lb-rank-${i + 1}` : ''}`}>
-                              {i + 1}
-                            </span>
-                          </td>
-                          <td style={{ fontWeight: 700 }}>{e.playerName}</td>
-                          <td style={{ fontWeight: 900, color: 'var(--accent)' }}>
-                            {e.distance.toFixed(1)}m
-                          </td>
-                          <td>
-                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                              <span
-                                className="hud-mineral-dot"
-                                style={{ background: m?.baseHex ?? '#777' }}
-                              />
-                              <span>{m?.name ?? '—'}</span>
-                            </span>
-                          </td>
-                          <td>{e.roundness}%</td>
-                          <td>{e.smoothness}%</td>
-                        </tr>
-                      );
-                    })}
+                    {entries.slice(0, 10).map((e, i) => (
+                      <tr key={e.id}>
+                        <td>
+                          <span className={`lb-rank ${i < 3 ? `lb-rank-${i + 1}` : ''}`}>
+                            {i + 1}
+                          </span>
+                        </td>
+                        <td style={{ fontWeight: 700 }}>{e.playerName}</td>
+                        <td style={{ fontWeight: 900, color: 'var(--accent)' }}>{e.score}</td>
+                        <td>
+                          <span className="tag tag-gold">{e.rankGrade}</span>
+                        </td>
+                        <td>{e.issuesFound}</td>
+                        <td>{e.wrongCount}</td>
+                        <td>{e.duplicateCount}</td>
+                      </tr>
+                    ))}
                   </tbody>
                 </table>
               </div>
@@ -424,31 +382,31 @@ export function MarumetePageContent({ forcedLocale }: { forcedLocale?: Supported
             <table className="lb-table">
               <tbody>
                 <tr>
-                  <th style={{ width: 140 }}>Devices</th>
-                  <td>Desktop, Smartphone, Tablet (Web Browser / WebGL)</td>
+                  <th style={{ width: 140 }}>開發團隊</th>
+                  <td>JobCraft 職感工坊（100% 原創作品）</td>
                 </tr>
                 <tr>
-                  <th>Release</th>
-                  <td>2026-12-23</td>
+                  <th>發布日期</th>
+                  <td>2026年12月27日</td>
                 </tr>
                 <tr>
-                  <th>Engine</th>
-                  <td>Next.js 15 + Three.js + i18n (zh-Hant / ja / en / zh-Hans)</td>
+                  <th>支援裝置</th>
+                  <td>電腦、智慧型手機、平板電腦（網頁瀏覽器）</td>
                 </tr>
                 <tr>
-                  <th>SEO / AIEO</th>
-                  <td>VideoGame & FAQPage JSON-LD, hreflang, dynamic sitemap.xml, llms.txt</td>
+                  <th>涵蓋語言</th>
+                  <td>TypeScript、JavaScript、React (TSX)、Python、SQL</td>
                 </tr>
                 <tr>
-                  <th>Streaming</th>
-                  <td>Allowed with monetization (no permission required)</td>
+                  <th>直播與教學</th>
+                  <td>歡迎直播、課堂教學與營利使用（無需事先許可）</td>
                 </tr>
               </tbody>
             </table>
           </div>
         )}
 
-        {/* Related & Community Games */}
+        {/* Upcoming & Community Career Games */}
         <section style={{ marginTop: 42 }}>
           <div
             style={{
@@ -475,22 +433,22 @@ export function MarumetePageContent({ forcedLocale }: { forcedLocale?: Supported
 
           <div className="grid-games">
             {relatedGames.map((game) => (
-              <Link key={game.id} href={`/games/${game.slug}`} className="game-card">
+              <Link
+                key={game.id}
+                href={game.status === 'coming-soon' ? '/games' : `/games/${game.slug}`}
+                className="game-card"
+              >
                 <div className="game-card-cover" style={{ background: game.coverGradient }}>
-                  {game.coverImageUrl ? (
-                    <img src={game.coverImageUrl} alt={game.title} />
-                  ) : (
-                    <span>{game.coverEmoji}</span>
-                  )}
+                  <span>{game.coverEmoji}</span>
                 </div>
                 <div className="game-card-body">
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                     <span className="tag" style={{ fontSize: '0.7rem', padding: '2px 8px' }}>
                       {game.categoryLabel}
                     </span>
-                    {game.hasRewardedAds && (
+                    {game.status === 'coming-soon' && (
                       <span className="tag tag-gold" style={{ fontSize: '0.7rem', padding: '2px 8px' }}>
-                        {t.rewardedAdsTag}
+                        <Clock size={10} /> 籌備中
                       </span>
                     )}
                   </div>
@@ -498,10 +456,16 @@ export function MarumetePageContent({ forcedLocale }: { forcedLocale?: Supported
                   <p className="game-card-desc">{game.description}</p>
                   <div className="game-card-footer">
                     <span>
-                      <Play size={12} style={{ verticalAlign: 'middle', marginRight: 3 }} />
-                      {game.playCount.toLocaleString()}
+                      {game.status === 'coming-soon' ? (
+                        '敬請期待'
+                      ) : (
+                        <>
+                          <Play size={12} style={{ verticalAlign: 'middle', marginRight: 3 }} />
+                          {game.playCount.toLocaleString()} 次遊玩
+                        </>
+                      )}
                     </span>
-                    <span>→</span>
+                    <span>{game.status === 'coming-soon' ? '規劃中' : '遊玩 →'}</span>
                   </div>
                 </div>
               </Link>

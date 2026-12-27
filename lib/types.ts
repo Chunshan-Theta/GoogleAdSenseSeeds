@@ -1,26 +1,35 @@
-export type LocaleCode = 'zh-hant' | 'ja' | 'en';
-
 export type GameCategory =
-  | 'physics'
-  | 'action'
-  | 'puzzle'
-  | 'relax'
+  | 'tech'
+  | 'medical'
+  | 'design'
+  | 'business'
   | 'community';
 
-export type GameStatus = 'published' | 'review' | 'draft';
+export type GameStatus = 'published' | 'coming-soon' | 'review' | 'draft';
 
-export interface Mineral {
+export interface ReviewOption {
   id: string;
-  name: string;
-  nameEn: string;
-  baseHex: string;
-  veinHex: string;
-  accentHex: string;
-  roughnessBase: number;
-  metalness: number;
-  rarity: '常見' | '稀有' | '超稀有' | '極稀有';
-  description: string;
-  unlockRate: number;
+  label: string;
+  severity: 'security' | 'bug' | 'performance' | 'logic' | 'style';
+  isIssue: boolean;
+  /** Line numbers (1-indexed) to highlight when this real issue is found or hinted */
+  lines?: number[];
+  /** Inline PR feedback shown after selecting this option */
+  explanation: string;
+}
+
+export interface CodeReviewChallenge {
+  id: string;
+  prNumber: number;
+  title: string;
+  author: string;
+  branch: string;
+  fileName: string;
+  language: 'typescript' | 'javascript' | 'python' | 'sql' | 'tsx';
+  difficulty: '初階' | '中階' | '進階';
+  summary: string;
+  code: string;
+  options: ReviewOption[];
 }
 
 export interface Achievement {
@@ -31,11 +40,10 @@ export interface Achievement {
   unlockRate: string;
   rarityLabel: '常見' | '稀有' | '超稀有' | '極稀有';
   condition:
-    | { type: 'distance'; value: number }
-    | { type: 'roundness'; value: number }
-    | { type: 'smoothness'; value: number }
-    | { type: 'minerals'; value: number }
-    | { type: 'rolls'; value: number };
+    | { type: 'score'; value: number }
+    | { type: 'prs'; value: number }
+    | { type: 'perfect'; value: number }
+    | { type: 'combo'; value: number };
 }
 
 export interface UserProfile {
@@ -49,11 +57,10 @@ export interface UserProfile {
 }
 
 export interface PlayerProgress {
-  bestDistance: number;
-  bestRoundness: number;
-  bestSmoothness: number;
-  totalRolls: number;
-  discoveredMinerals: string[];
+  bestScore: number;
+  totalPrsReviewed: number;
+  perfectReviews: number;
+  maxCombo: number;
   unlockedAchievements: string[];
   favorites: string[];
 }
@@ -77,7 +84,7 @@ export interface GameItem {
   supportedDevices: string;
   streamingPolicy: string;
   hasRewardedAds: boolean;
-  gameType: 'threejs-marumete' | 'mini-canvas' | 'iframe';
+  gameType: 'code-review' | 'coming-soon' | 'mini-demo' | 'iframe';
   embedUrl?: string;
   status: GameStatus;
   ownerId?: string;
@@ -91,12 +98,12 @@ export interface LeaderboardEntry {
   userId: string;
   playerName: string;
   playerPicture?: string;
-  distance: number;
-  roundness: number;
-  diameter: number;
-  smoothness: number;
-  mineralId: string;
-  usedGuide: boolean;
+  score: number;
+  issuesFound: number;
+  wrongCount: number;
+  duplicateCount: number;
+  rankGrade: string;
+  usedHint: boolean;
   createdAt: string;
 }
 
@@ -107,13 +114,4 @@ export interface RewardEvent {
   gameSlug: string;
   mode: 'adsense' | 'demo';
   grantedAt: string;
-}
-
-export interface StoneStats {
-  roundness: number; // 0-100
-  diameter: number; // cm, roughly 8.0-20.0
-  smoothness: number; // 0-100
-  mineralReveal: number; // 0-100
-  mineralId: string;
-  usedGuide: boolean;
 }

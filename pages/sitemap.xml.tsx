@@ -16,10 +16,10 @@ export const getServerSideProps: GetServerSideProps = async ({ res, req }) => {
 
   const staticPaths = [
     '/',
-    '/zh-hant/marumete-korogashite',
-    '/ja/marumete-korogashite',
-    '/en/marumete-korogashite',
-    '/zh-hans/marumete-korogashite',
+    '/zh-hant/code-review',
+    '/ja/code-review',
+    '/en/code-review',
+    '/zh-hans/code-review',
     '/games',
     '/publish',
     '/leaderboard',
@@ -27,7 +27,7 @@ export const getServerSideProps: GetServerSideProps = async ({ res, req }) => {
   ];
 
   const gamePaths = store.games
-    .filter((g) => g.status === 'published' && g.slug !== 'marumete-korogashite')
+    .filter((g) => g.status === 'published' && g.slug !== 'code-review')
     .map((g) => `/games/${g.slug}`);
 
   const allUrls = [...staticPaths, ...gamePaths];
@@ -37,7 +37,7 @@ export const getServerSideProps: GetServerSideProps = async ({ res, req }) => {
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${allUrls
   .map((path) => {
-    const isMainGame = path === '/' || path.endsWith('/marumete-korogashite');
+    const isMainGame = path === '/' || path.endsWith('/code-review');
     const alternates = isMainGame
       ? SUPPORTED_LOCALES.map(
           (l) =>

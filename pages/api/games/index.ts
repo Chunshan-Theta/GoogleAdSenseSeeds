@@ -102,7 +102,7 @@ export default function handler(req: NextApiRequest, res: NextApiResponse) {
       supportedDevices: String(body.supportedDevices ?? '電腦、智慧型手機、平板電腦（網頁瀏覽器）'),
       streamingPolicy: body.streamingPolicy ? String(body.streamingPolicy) : '允許直播與營利',
       hasRewardedAds: Boolean(body.hasRewardedAds),
-      gameType: embedUrl ? 'iframe' : 'mini-canvas',
+      gameType: embedUrl ? 'iframe' : 'mini-demo',
       embedUrl: embedUrl || undefined,
       status,
       ownerId: typeof body.ownerId === 'string' ? body.ownerId : undefined,

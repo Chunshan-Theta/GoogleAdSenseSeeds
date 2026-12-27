@@ -37,29 +37,28 @@ interface AppContextValue {
   toggleAdFreeDemo: () => void;
   requestRewardedAd: (req: RewardRequest) => void;
   closeRewardedAd: () => void;
-  recordRollResult: (payload: {
-    distance: number;
-    roundness: number;
-    smoothness: number;
-    mineralId: string;
+  recordReviewProgress: (payload: {
+    score: number;
+    prsCompleted: number;
+    isPerfect: boolean;
+    maxCombo: number;
   }) => string[];
   toggleFavorite: (slug: string) => void;
   showToast: (msg: string) => void;
 }
 
 const DEFAULT_PROGRESS: PlayerProgress = {
-  bestDistance: 0,
-  bestRoundness: 0,
-  bestSmoothness: 0,
-  totalRolls: 0,
-  discoveredMinerals: [],
+  bestScore: 0,
+  totalPrsReviewed: 0,
+  perfectReviews: 0,
+  maxCombo: 0,
   unlockedAchievements: [],
   favorites: [],
 };
 
-const USER_KEY = 'caen_clone_user_v1';
-const PROGRESS_KEY = 'caen_clone_progress_v1';
-const LOCALE_KEY = 'caen_clone_locale_v1';
+const USER_KEY = 'jobcraft_user_v1';
+const PROGRESS_KEY = 'jobcraft_progress_v1';
+const LOCALE_KEY = 'jobcraft_locale_v1';
 
 const AppContext = createContext<AppContextValue | null>(null);
 
@@ -128,21 +127,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }, 2800);
   }, []);
 
-  const setUser = useCallback(
-    (next: UserProfile | null) => {
-      setUserState(next);
-      try {
-        if (next) {
-          localStorage.setItem(USER_KEY, JSON.stringify(next));
-        } else {
-          localStorage.removeItem(USER_KEY);
-        }
-      } catch {
-        // ignore
-      }
-    },
-    [],
-  );
+  const setUser = useCallback((next: UserProfile | null) => {
+    setUserState(next);
+    try {
+      if (next) localStorage.setItem(USER_KEY, JSON.stringify(next));
+      else localStorage.removeItem(USER_KEY);
+    } catch {
+      // ignore
+    }
+  }, []);
 
   const logout = useCallback(() => {
     setUser(null);
@@ -171,22 +164,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  const recordRollResult = useCallback(
+  const recordReviewProgress = useCallback(
     (payload: {
-      distance: number;
-      roundness: number;
-      smoothness: number;
-      mineralId: string;
+      score: number;
+      prsCompleted: number;
+      isPerfect: boolean;
+      maxCombo: number;
     }) => {
       const newlyUnlocked: string[] = [];
-      const minerals = progress.discoveredMinerals.includes(payload.mineralId)
-        ? progress.discoveredMinerals
-        : [...progress.discoveredMinerals, payload.mineralId];
-
-      const bestDistance = Math.max(progress.bestDistance, payload.distance);
-      const bestRoundness = Math.max(progress.bestRoundness, payload.roundness);
-      const bestSmoothness = Math.max(progress.bestSmoothness, payload.smoothness);
-      const totalRolls = progress.totalRolls + 1;
+      const bestScore = Math.max(progress.bestScore, payload.score);
+      const totalPrsReviewed = progress.totalPrsReviewed + payload.prsCompleted;
+      const perfectReviews = progress.perfectReviews + (payload.isPerfect ? 1 : 0);
+      const maxCombo = Math.max(progress.maxCombo, payload.maxCombo);
 
       const unlocked = new Set(progress.unlockedAchievements);
 
@@ -194,11 +183,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         if (unlocked.has(ach.id)) continue;
         const c = ach.condition;
         const met =
-          (c.type === 'distance' && bestDistance >= c.value) ||
-          (c.type === 'roundness' && bestRoundness >= c.value) ||
-          (c.type === 'smoothness' && bestSmoothness >= c.value) ||
-          (c.type === 'minerals' && minerals.length >= c.value) ||
-          (c.type === 'rolls' && totalRolls >= c.value);
+          (c.type === 'score' && bestScore >= c.value) ||
+          (c.type === 'prs' && totalPrsReviewed >= c.value) ||
+          (c.type === 'perfect' && perfectReviews >= c.value) ||
+          (c.type === 'combo' && maxCombo >= c.value);
         if (met) {
           unlocked.add(ach.id);
           newlyUnlocked.push(ach.title);
@@ -207,16 +195,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
       persistProgress({
         ...progress,
-        bestDistance,
-        bestRoundness,
-        bestSmoothness,
-        totalRolls,
-        discoveredMinerals: minerals,
+        bestScore,
+        totalPrsReviewed,
+        perfectReviews,
+        maxCombo,
         unlockedAchievements: Array.from(unlocked),
       });
 
       if (newlyUnlocked.length > 0) {
-        showToast(`解鎖成就：${newlyUnlocked[0]}`);
+        showToast(`解鎖職業成就：${newlyUnlocked[0]}`);
       }
       return newlyUnlocked;
     },
@@ -237,10 +224,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const requestRewardedAd = useCallback(
     (req: RewardRequest) => {
-      // Ad-free members get instant reward with no ad modal
       if (user?.adFree) {
         req.onReward();
-        showToast('免廣告會員：已直接啟用獎勵功能！');
+        showToast('免廣告會員：已直接啟用提示！');
         return;
       }
       setActiveRewardRequest(req);
@@ -269,7 +255,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         toggleAdFreeDemo,
         requestRewardedAd,
         closeRewardedAd: () => setActiveRewardRequest(null),
-        recordRollResult,
+        recordReviewProgress,
         toggleFavorite,
         showToast,
       }}

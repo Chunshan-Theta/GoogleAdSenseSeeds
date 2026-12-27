@@ -152,10 +152,10 @@ export function RewardedAdModal() {
                 贊助廣告示範 • 剩餘 {secondsLeft} 秒
               </span>
               <h3 style={{ margin: '14px 0 6px', fontSize: '1.15rem', fontWeight: 800 }}>
-                磨圓你的下一顆完美礦物球！
+                提升你的 Code Review 實戰直覺！
               </h3>
               <p style={{ margin: 0, fontSize: '0.84rem', opacity: 0.8 }}>
-                完成觀看即可立即解鎖「凸起標紅引導」功能
+                完成觀看即可在編輯器中標示可疑的程式碼行號
               </p>
             </div>
             <div className="ad-progress-track">

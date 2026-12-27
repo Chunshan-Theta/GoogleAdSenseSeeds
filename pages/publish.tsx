@@ -1,18 +1,18 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import Head from 'next/head';
 import Link from 'next/link';
 import { UploadCloud, Trash2, ExternalLink, Sparkles, LogIn } from 'lucide-react';
 import { CATEGORY_LABELS } from '../lib/constants';
 import type { GameCategory, GameItem } from '../lib/types';
 import { useApp } from '../components/AppContext';
+import { SeoHead } from '../components/SeoHead';
 
-const EMOJI_CHOICES = ['🎮', '🪨', '🚀', '🧩', '🏎️', '🎯', '🐱', '🌸', '⚡', '🎲'];
+const EMOJI_CHOICES = ['💻', '🩺', '⚖️', '🎨', '🏗️', '☕', '✈️', '🎬', '📊', '🔧'];
 const GRADIENT_CHOICES = [
-  'linear-gradient(135deg, #d96b43 0%, #f4a261 100%)',
-  'linear-gradient(135deg, #2d6a4f 0%, #52b788 100%)',
-  'linear-gradient(135deg, #1c428c 0%, #4895ef 100%)',
-  'linear-gradient(135deg, #7c4ab5 0%, #c77dff 100%)',
-  'linear-gradient(135deg, #f77f00 0%, #fcbf49 100%)',
+  'linear-gradient(135deg, #0f172a 0%, #0ea5e9 100%)',
+  'linear-gradient(135deg, #065f46 0%, #10b981 100%)',
+  'linear-gradient(135deg, #9a3412 0%, #ea580c 100%)',
+  'linear-gradient(135deg, #3730a3 0%, #6366f1 100%)',
+  'linear-gradient(135deg, #3f3f46 0%, #71717a 100%)',
 ];
 
 export default function PublishGamePage() {
@@ -25,9 +25,9 @@ export default function PublishGamePage() {
   const [description, setDescription] = useState('');
   const [controls, setControls] = useState('使用滑鼠點擊或手機觸控操作。');
   const [category, setCategory] = useState<GameCategory>('community');
-  const [tags, setTags] = useState('HTML5, 免費, 休閒');
+  const [tags, setTags] = useState('原創, 職業體驗, HTML5');
   const [embedUrl, setEmbedUrl] = useState('');
-  const [coverEmoji, setCoverEmoji] = useState('🎮');
+  const [coverEmoji, setCoverEmoji] = useState('💻');
   const [coverGradient, setCoverGradient] = useState(GRADIENT_CHOICES[0]);
   const [hasRewardedAds, setHasRewardedAds] = useState(true);
 
@@ -36,7 +36,7 @@ export default function PublishGamePage() {
       const res = await fetch('/api/games?status=all');
       const data = await res.json();
       if (Array.isArray(data.games)) {
-        setMyGames(data.games.filter((g: GameItem) => g.slug !== 'marumete-korogashite'));
+        setMyGames(data.games.filter((g: GameItem) => g.slug !== 'code-review'));
       }
     } catch {
       // ignore
@@ -103,39 +103,25 @@ export default function PublishGamePage() {
     }
   };
 
-  const handleToggleRewardAds = async (game: GameItem) => {
-    try {
-      const res = await fetch(`/api/games/${encodeURIComponent(game.slug)}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ hasRewardedAds: !game.hasRewardedAds }),
-      });
-      if (!res.ok) throw new Error();
-      showToast(!game.hasRewardedAds ? '已啟用獎勵廣告' : '已關閉獎勵廣告');
-      await fetchGames();
-    } catch {
-      showToast('更新失敗');
-    }
-  };
-
   return (
     <>
-      <Head>
-        <title>遊戲上架中心 | CAEN Games</title>
-      </Head>
+      <SeoHead
+        title="原創職業遊戲上架中心 | JobCraft 職感工坊"
+        description="將你的原創職業體驗 HTML5 / WebGL 遊戲上架到 JobCraft 職感工坊。"
+        path="/publish"
+      />
       <div className="container" style={{ padding: '28px 20px 44px' }}>
         <div style={{ marginBottom: 24 }}>
           <span className="tag tag-accent" style={{ marginBottom: 8 }}>
-            開發者專區
+            創作者專區
           </span>
           <h1 className="game-title">遊戲上架中心</h1>
           <p style={{ margin: '6px 0 0', color: 'var(--ink-secondary)', maxWidth: 680 }}>
-            將你的 HTML5、Three.js 或 WebGL 網頁遊戲發佈至 CAEN Games 平台。可選填外部嵌入網址，或直接使用內建互動示範播放器並整合 Google AdSense 獎勵廣告。
+            將你製作的原創「職業體驗」網頁遊戲發佈到 JobCraft 職感工坊，支援外部 HTML5 / WebGL 嵌入網址與獎勵廣告設定。
           </p>
         </div>
 
         <div className="grid-2" style={{ alignItems: 'start' }}>
-          {/* Publish Form */}
           <form className="card" onSubmit={handleSubmit} style={{ display: 'grid', gap: 14 }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <h2 className="section-title" style={{ margin: 0 }}>
@@ -160,7 +146,7 @@ export default function PublishGamePage() {
                 required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="例如：超音速平衡球"
+                placeholder="例如：產品經理：需求排優先級"
               />
             </div>
 
@@ -173,7 +159,7 @@ export default function PublishGamePage() {
                 className="form-input"
                 value={subtitle}
                 onChange={(e) => setSubtitle(e.target.value)}
-                placeholder="一句話描述你的遊戲特色"
+                placeholder="一句話介紹玩家會體驗到的職業日常"
               />
             </div>
 
@@ -188,14 +174,14 @@ export default function PublishGamePage() {
                 rows={3}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="介紹遊戲玩法、目標與特色..."
+                placeholder="說明玩法、計分機制與學習亮點..."
               />
             </div>
 
             <div className="grid-2">
               <div className="form-field">
                 <label className="form-label" htmlFor="g-cat">
-                  分類
+                  職業分類
                 </label>
                 <select
                   id="g-cat"
@@ -225,7 +211,7 @@ export default function PublishGamePage() {
 
             <div className="form-field">
               <label className="form-label" htmlFor="g-embed">
-                嵌入網址（選填，支援 HTML5 / Three.js iframe）
+                嵌入網址（選填，支援 HTTPS iframe）
               </label>
               <input
                 id="g-embed"
@@ -233,9 +219,8 @@ export default function PublishGamePage() {
                 type="url"
                 value={embedUrl}
                 onChange={(e) => setEmbedUrl(e.target.value)}
-                placeholder="https://your-game.example.com"
+                placeholder="https://your-career-game.example.com"
               />
-              <span className="form-hint">若留空，將自動啟用內建互動示範播放器。</span>
             </div>
 
             <div className="form-field">
@@ -300,7 +285,7 @@ export default function PublishGamePage() {
                 onChange={(e) => setHasRewardedAds(e.target.checked)}
               />
               <Sparkles size={15} style={{ color: 'var(--gold)' }} />
-              <span>啟用遊戲獎勵廣告（Rewarded Ads / AdSense H5 Games）</span>
+              <span>啟用獎勵廣告提示（Rewarded Ads）</span>
             </label>
 
             <button type="submit" className="btn btn-primary btn-lg" disabled={submitting}>
@@ -309,7 +294,6 @@ export default function PublishGamePage() {
             </button>
           </form>
 
-          {/* Preview + Manage List */}
           <div style={{ display: 'grid', gap: 18 }}>
             <div className="card">
               <h3 style={{ margin: '0 0 12px', fontSize: '1rem', fontWeight: 800 }}>即時卡片預覽</h3>
@@ -318,17 +302,10 @@ export default function PublishGamePage() {
                   <span>{coverEmoji}</span>
                 </div>
                 <div className="game-card-body">
-                  <div style={{ display: 'flex', gap: 6 }}>
-                    <span className="tag" style={{ fontSize: '0.7rem', padding: '2px 8px' }}>
-                      {CATEGORY_LABELS[category]}
-                    </span>
-                    {hasRewardedAds && (
-                      <span className="tag tag-gold" style={{ fontSize: '0.7rem', padding: '2px 8px' }}>
-                        獎勵廣告
-                      </span>
-                    )}
-                  </div>
-                  <h4 className="game-card-title">{title || '你的遊戲名稱'}</h4>
+                  <span className="tag" style={{ fontSize: '0.7rem', padding: '2px 8px', width: 'fit-content' }}>
+                    {CATEGORY_LABELS[category]}
+                  </span>
+                  <h4 className="game-card-title">{title || '你的原創職業遊戲'}</h4>
                   <p className="game-card-desc">
                     {description || '在左側填寫簡介後，這裡會即時顯示玩家看到的遊戲卡片。'}
                   </p>
@@ -338,7 +315,7 @@ export default function PublishGamePage() {
 
             <div className="card">
               <h3 style={{ margin: '0 0 12px', fontSize: '1rem', fontWeight: 800 }}>
-                已上架遊戲管理（{myGames.length}）
+                其他遊戲與籌備中清單（{myGames.length}）
               </h3>
               <div style={{ display: 'grid', gap: 10 }}>
                 {myGames.map((g) => (
@@ -360,20 +337,11 @@ export default function PublishGamePage() {
                       <div style={{ minWidth: 0 }}>
                         <div style={{ fontWeight: 800, fontSize: '0.92rem' }}>{g.title}</div>
                         <div style={{ fontSize: '0.76rem', color: 'var(--ink-muted)' }}>
-                          {g.categoryLabel} • {g.playCount.toLocaleString()} 次遊玩
+                          {g.categoryLabel} • {g.status === 'coming-soon' ? '籌備中' : '已上架'}
                         </div>
                       </div>
                     </div>
-
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
-                      <button
-                        type="button"
-                        className={`btn btn-sm ${g.hasRewardedAds ? 'btn-gold' : 'btn-secondary'}`}
-                        onClick={() => handleToggleRewardAds(g)}
-                        title="切換獎勵廣告"
-                      >
-                        <Sparkles size={13} />
-                      </button>
                       <Link href={`/games/${g.slug}`} className="btn btn-secondary btn-sm">
                         <ExternalLink size={13} />
                       </Link>

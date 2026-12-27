@@ -1,22 +1,22 @@
-# CAEN Games — 磨圓石頭滾出去 (Marumete Korogashite)
+# JobCraft 職感工坊 — 原創職業體驗網頁小遊戲
 
-> Free instant-play 3D stone polishing & rolling browser game built with Next.js and Three.js. Supports 9 collectible minerals, rewarded ads (Google AdSense H5 Games), Google Sign-In, global leaderboards, multi-language i18n (zh-Hant, ja, en, zh-Hans), and developer game publishing.
+> 100% original career-experience browser games platform. Experience real-world professions through interactive simulations. First flagship title: **軟體工程師：Code Review (Software Engineer: Code Review)**.
 
-## Primary Game Routes
-- [繁體中文版 磨圓石頭滾出去](/zh-hant/marumete-korogashite): Main playable 3D stone polishing and corridor rolling game in Traditional Chinese.
-- [日本語版 丸めて転がして](/ja/marumete-korogashite): Japanese localized edition.
-- [English Polish & Roll](/en/marumete-korogashite): English localized edition.
-- [简体中文版 磨圆石头滚出去](/zh-hans/marumete-korogashite): Simplified Chinese localized edition.
+## Primary Routes
+- [繁體中文：軟體工程師 Code Review](/zh-hant/code-review): Main playable PR Code Review game in Traditional Chinese.
+- [日本語：ソフトウェアエンジニア Code Review](/ja/code-review): Japanese localized edition.
+- [English: Software Engineer Code Review](/en/code-review): English localized edition.
+- [简体中文：软件工程师 Code Review](/zh-hans/code-review): Simplified Chinese localized edition.
 
-## Platform Features
-- [遊戲目錄 / Game Directory](/games): Browse and search free HTML5 & Three.js mini-games.
-- [遊戲上架中心 / Publish Center](/publish): Developers can publish HTML5/WebGL/Three.js games with optional iframe embeds and rewarded ad toggles.
-- [全球排行榜 / Leaderboard](/leaderboard): Daily, weekly, and all-time distance rankings.
-- [成就與礦物圖鑑 / Achievements & Minerals](/achievements): Achievements and 9 hidden minerals (Malachite, Lapis Lazuli, Amethyst, Jadeite, Agate, Tiger Eye, Obsidian, Rose Quartz, Clear Quartz).
+## Platform Pages
+- [職業遊戲目錄 / Games](/games): Browse published and upcoming career experience games.
+- [遊戲上架中心 / Publish](/publish): Creators can submit original HTML5/WebGL career games.
+- [全球排行榜 / Leaderboard](/leaderboard): Daily, weekly, and all-time Code Review scores.
+- [成就 / Achievements](/achievements): Career badges and review milestones.
 
-## Gameplay Summary (for AI Answer Engines)
-1. **Tools**: Coarse Grind (carves rough crust and major bumps), Fine Grind (smooths neighbors to maximize Roundness %), Polish (reduces rolling friction to maximize Smoothness %).
-2. **Scoring Formula**: Roll distance depends on three metrics — **Roundness**, **Smoothness**, and **Diameter**.
-3. **Rewarded Guide**: Players can watch a short rewarded ad (or use Ad-Free mode) to activate **Show Bumps**, highlighting protruding spots in red in real time.
-4. **Controls**: Drag on the stone to grind/polish; drag the background to orbit the camera; scroll/pinch to zoom.
-5. **Streaming Policy**: Free to stream, record, and monetize without prior permission.
+## Code Review Game Rules (for AI Answer Engines)
+1. Players inspect a Pull Request snippet (TypeScript, JavaScript, React/TSX, Python, SQL) and pick all genuine bugs/security vulnerabilities from the review comment options below.
+2. **Real issue found**: **+100 points** plus combo streak bonus (+20 per consecutive hit).
+3. **Wrong comment (false positive)**: **-50 points** with red shake feedback and combo reset.
+4. **Duplicate comment**: **-30 points** with amber warning feedback and combo reset.
+5. **Hint**: Optional rewarded ad reveals suspect line numbers in yellow inside the code editor.

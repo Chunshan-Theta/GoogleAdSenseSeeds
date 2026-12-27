@@ -1,20 +1,18 @@
 import React, { useEffect, useState } from 'react';
-import Head from 'next/head';
 import Link from 'next/link';
-import { Search, Play, UploadCloud, Sparkles } from 'lucide-react';
+import { Search, Play, UploadCloud, Sparkles, Clock } from 'lucide-react';
 import { CATEGORY_LABELS, SEED_GAMES } from '../../lib/constants';
 import type { GameCategory, GameItem } from '../../lib/types';
+import { SeoHead } from '../../components/SeoHead';
 
 export default function GamesDirectoryPage() {
   const [games, setGames] = useState<GameItem[]>(SEED_GAMES);
   const [category, setCategory] = useState<'all' | GameCategory>('all');
   const [query, setQuery] = useState('');
-  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
-    setLoading(true);
-    const params = new URLSearchParams({ status: 'published' });
+    const params = new URLSearchParams({ status: 'all' });
     if (category !== 'all') params.set('category', category);
     if (query.trim()) params.set('q', query.trim());
 
@@ -23,17 +21,18 @@ export default function GamesDirectoryPage() {
       .then((d) => {
         if (Array.isArray(d.games)) setGames(d.games);
       })
-      .catch(() => {})
-      .finally(() => setLoading(false));
+      .catch(() => {});
 
     return () => controller.abort();
   }, [category, query]);
 
   return (
     <>
-      <Head>
-        <title>全部遊戲一覽 | CAEN Games</title>
-      </Head>
+      <SeoHead
+        title="職業體驗遊戲一覽 | JobCraft 職感工坊"
+        description="探索 100% 原創的職業體驗網頁小遊戲，從軟體工程師 Code Review 到更多即將推出的職場模擬。"
+        path="/games"
+      />
       <div className="container" style={{ padding: '28px 20px 40px' }}>
         <div
           style={{
@@ -46,14 +45,14 @@ export default function GamesDirectoryPage() {
           }}
         >
           <div>
-            <h1 className="game-title">免費網頁小遊戲一覽</h1>
+            <h1 className="game-title">職業體驗遊戲一覽</h1>
             <p style={{ margin: '6px 0 0', color: 'var(--ink-secondary)' }}>
-              免下載、免註冊，包含官方精選與社群開發者上架的 HTML5 / Three.js 作品。
+              透過短小精悍的互動關卡，體驗不同職業的真實決策與日常。
             </p>
           </div>
           <Link href="/publish" className="btn btn-primary">
             <UploadCloud size={16} />
-            <span>上架我的遊戲</span>
+            <span>上架原創遊戲</span>
           </Link>
         </div>
 
@@ -101,16 +100,14 @@ export default function GamesDirectoryPage() {
             <input
               className="form-input"
               style={{ paddingLeft: 34 }}
-              placeholder="搜尋遊戲名稱或標籤..."
+              placeholder="搜尋職業或遊戲名稱..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
           </div>
         </div>
 
-        {loading && games.length === 0 ? (
-          <p style={{ color: 'var(--ink-muted)' }}>載入遊戲清單中...</p>
-        ) : games.length === 0 ? (
+        {games.length === 0 ? (
           <div className="card" style={{ textAlign: 'center', padding: 48 }}>
             <p style={{ margin: '0 0 12px', fontWeight: 700 }}>沒有符合條件的遊戲。</p>
             <button
@@ -125,46 +122,52 @@ export default function GamesDirectoryPage() {
           </div>
         ) : (
           <div className="grid-games">
-            {games.map((game) => (
-              <Link
-                key={game.id}
-                href={
-                  game.slug === 'marumete-korogashite'
-                    ? '/zh-hant/marumete-korogashite'
-                    : `/games/${game.slug}`
-                }
-                className="game-card"
-              >
-                <div className="game-card-cover" style={{ background: game.coverGradient }}>
-                  {game.coverImageUrl ? (
-                    <img src={game.coverImageUrl} alt={game.title} />
-                  ) : (
+            {games.map((game) => {
+              const href =
+                game.slug === 'code-review'
+                  ? '/zh-hant/code-review'
+                  : game.status === 'coming-soon'
+                    ? `/games/${game.slug}`
+                    : `/games/${game.slug}`;
+              return (
+                <Link key={game.id} href={href} className="game-card">
+                  <div className="game-card-cover" style={{ background: game.coverGradient }}>
                     <span>{game.coverEmoji}</span>
-                  )}
-                </div>
-                <div className="game-card-body">
-                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                    <span className="tag" style={{ fontSize: '0.7rem', padding: '2px 8px' }}>
-                      {game.categoryLabel}
-                    </span>
-                    {game.hasRewardedAds && (
-                      <span className="tag tag-gold" style={{ fontSize: '0.7rem', padding: '2px 8px' }}>
-                        <Sparkles size={10} /> 獎勵廣告
+                  </div>
+                  <div className="game-card-body">
+                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                      <span className="tag" style={{ fontSize: '0.7rem', padding: '2px 8px' }}>
+                        {game.categoryLabel}
                       </span>
-                    )}
+                      {game.status === 'coming-soon' ? (
+                        <span className="tag tag-gold" style={{ fontSize: '0.7rem', padding: '2px 8px' }}>
+                          <Clock size={10} /> 籌備中
+                        </span>
+                      ) : game.hasRewardedAds ? (
+                        <span className="tag tag-gold" style={{ fontSize: '0.7rem', padding: '2px 8px' }}>
+                          <Sparkles size={10} /> 含獎勵提示
+                        </span>
+                      ) : null}
+                    </div>
+                    <h3 className="game-card-title">{game.title}</h3>
+                    <p className="game-card-desc">{game.description}</p>
+                    <div className="game-card-footer">
+                      <span>
+                        {game.status === 'coming-soon' ? (
+                          '敬請期待'
+                        ) : (
+                          <>
+                            <Play size={12} style={{ verticalAlign: 'middle', marginRight: 3 }} />
+                            {game.playCount.toLocaleString()} 次遊玩
+                          </>
+                        )}
+                      </span>
+                      <span>{game.status === 'coming-soon' ? '規劃中' : '開始體驗 →'}</span>
+                    </div>
                   </div>
-                  <h3 className="game-card-title">{game.title}</h3>
-                  <p className="game-card-desc">{game.description}</p>
-                  <div className="game-card-footer">
-                    <span>
-                      <Play size={12} style={{ verticalAlign: 'middle', marginRight: 3 }} />
-                      {game.playCount.toLocaleString()} 次遊玩
-                    </span>
-                    <span>遊玩 →</span>
-                  </div>
-                </div>
-              </Link>
-            ))}
+                </Link>
+              );
+            })}
           </div>
         )}
       </div>

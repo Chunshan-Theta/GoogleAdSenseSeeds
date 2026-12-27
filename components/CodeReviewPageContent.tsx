@@ -250,7 +250,7 @@ export function CodeReviewPageContent({ forcedLocale }: { forcedLocale?: Support
               <h2 className="section-title" style={{ margin: 0 }}>
                 {t.tabAchievements}（最高分 {progress.bestScore}）
               </h2>
-              <Link href="/achievements" className="btn btn-secondary btn-sm">
+              <Link href="/games/code-review/achievements" className="btn btn-secondary btn-sm">
                 <span>{t.viewAllAchievements}</span>
                 <ArrowRight size={14} />
               </Link>
@@ -357,7 +357,7 @@ export function CodeReviewPageContent({ forcedLocale }: { forcedLocale?: Support
             )}
 
             <div style={{ marginTop: 14, textAlign: 'right' }}>
-              <Link href="/leaderboard" className="btn btn-secondary btn-sm">
+              <Link href="/games/code-review/leaderboard" className="btn btn-secondary btn-sm">
                 {t.viewFullLeaderboard}
               </Link>
             </div>

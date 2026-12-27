@@ -11,6 +11,7 @@ export const CATEGORY_LABELS: Record<GameCategory, string> = {
 export const ACHIEVEMENTS: Achievement[] = [
   {
     id: 'first-pr',
+    gameSlug: 'code-review',
     tier: '銅',
     title: '新人審查員',
     description: '完成第 1 份 Pull Request 的 Code Review。',
@@ -20,6 +21,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   },
   {
     id: 'score-500',
+    gameSlug: 'code-review',
     tier: '銀',
     title: '抓蟲熟手',
     description: '單局 Code Review 累積達到 500 分以上。',
@@ -29,6 +31,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   },
   {
     id: 'combo-5',
+    gameSlug: 'code-review',
     tier: '銀',
     title: '鷹眼連擊王',
     description: '連續命中 5 個正確問題不失誤、不重複。',
@@ -38,6 +41,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   },
   {
     id: 'perfect-3',
+    gameSlug: 'code-review',
     tier: '金',
     title: '零誤報守門員',
     description: '累計達成 3 次零誤報、零重複的完美 PR 審查。',
@@ -47,6 +51,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   },
   {
     id: 'score-1500',
+    gameSlug: 'code-review',
     tier: '傳奇',
     title: 'Principal Engineer',
     description: '單局突破 1,500 分，展現架構師等級的審查直覺。',

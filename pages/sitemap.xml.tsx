@@ -21,8 +21,8 @@ export const getServerSideProps: GetServerSideProps = async ({ res, req }) => {
     '/en/code-review',
     '/zh-hans/code-review',
     '/games',
-    '/leaderboard',
-    '/achievements',
+    '/games/code-review/leaderboard',
+    '/games/code-review/achievements',
   ];
 
   const gamePaths = store.games

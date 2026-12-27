@@ -1,72 +1,64 @@
 import React from 'react';
 import Link from 'next/link';
-import { Award } from 'lucide-react';
-import { ACHIEVEMENTS } from '../lib/constants';
+import { Award, Clock } from 'lucide-react';
+import { ACHIEVEMENTS, SEED_GAMES } from '../lib/constants';
 import { useApp } from '../components/AppContext';
 import { SeoHead } from '../components/SeoHead';
 
-export default function AchievementsPage() {
+export default function AchievementsIndexPage() {
   const { progress } = useApp();
 
   return (
     <>
       <SeoHead
-        title="職業成就徽章 | JobCraft 職感工坊"
-        description="解鎖你的軟體工程師 Code Review 成就徽章，從新人審查員一路晉升到 Principal Engineer。"
+        title="選擇遊戲成就 | JobCraft 職感工坊"
+        description="每個職業體驗遊戲都有專屬成就徽章，請選擇想查看的遊戲。"
         path="/achievements"
       />
       <div className="container" style={{ padding: '28px 20px 44px' }}>
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'flex-end',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: 12,
-            marginBottom: 22,
-          }}
-        >
-          <div>
-            <h1 className="game-title">職業成就徽章</h1>
-            <p style={{ margin: '6px 0 0', color: 'var(--ink-secondary)' }}>
-              最高紀錄 {progress.bestScore} 分 • 完成 {progress.totalPrsReviewed} 張 PR • 零失誤審查 {progress.perfectReviews} 次 • 最高連擊 {progress.maxCombo}x
-            </p>
-          </div>
-          <Link href="/zh-hant/code-review" className="btn btn-primary">
-            繼續審查 PR
-          </Link>
-        </div>
+        <h1 className="game-title" style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
+          <Award size={28} style={{ color: 'var(--gold)' }} />
+          <span>選擇遊戲查看成就</span>
+        </h1>
+        <p style={{ margin: '0 0 22px', color: 'var(--ink-secondary)' }}>
+          每個遊戲的成就徽章皆獨立追蹤，請選擇想查看的職業遊戲。
+        </p>
 
-        <section>
-          <h2 className="section-title">
-            <Award size={20} style={{ color: 'var(--gold)' }} />
-            成就列表（已解鎖 {progress.unlockedAchievements.length} / {ACHIEVEMENTS.length}）
-          </h2>
-          <div className="grid-2">
-            {ACHIEVEMENTS.map((ach) => {
-              const unlocked = progress.unlockedAchievements.includes(ach.id);
-              return (
-                <div key={ach.id} className={`achievement-card ${unlocked ? 'unlocked' : ''}`}>
-                  <div className={`tier-badge tier-${ach.tier}`}>{ach.tier}</div>
-                  <div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                      <strong style={{ fontSize: '1rem' }}>{ach.title}</strong>
-                      <span className={`tag ${unlocked ? 'tag-jade' : ''}`}>
-                        {unlocked ? '已獲得' : '未獲得'}
-                      </span>
-                    </div>
-                    <p style={{ margin: '4px 0 6px', fontSize: '0.86rem', color: 'var(--ink-secondary)' }}>
-                      {ach.description}
-                    </p>
-                    <span style={{ fontSize: '0.76rem', color: 'var(--ink-muted)', fontWeight: 700 }}>
-                      獲得率 {ach.unlockRate} • {ach.rarityLabel}
+        <div className="grid-games">
+          {SEED_GAMES.map((game) => {
+            const gameAchs = ACHIEVEMENTS.filter((a) => a.gameSlug === game.slug);
+            const unlocked = gameAchs.filter((a) =>
+              progress.unlockedAchievements.includes(a.id),
+            ).length;
+            return (
+              <Link
+                key={game.id}
+                href={`/games/${game.slug}/achievements`}
+                className="game-card"
+              >
+                <div className="game-card-cover" style={{ background: game.coverGradient, height: 110, fontSize: '2.6rem' }}>
+                  <span>{game.coverEmoji}</span>
+                </div>
+                <div className="game-card-body">
+                  <h2 className="game-card-title">{game.title}</h2>
+                  <div className="game-card-footer">
+                    <span>
+                      {game.status === 'coming-soon' ? (
+                        <>
+                          <Clock size={12} style={{ verticalAlign: 'middle', marginRight: 3 }} />
+                          籌備中
+                        </>
+                      ) : (
+                        `已解鎖 ${unlocked} / ${gameAchs.length}`
+                      )}
                     </span>
+                    <span>查看 →</span>
                   </div>
                 </div>
-              );
-            })}
-          </div>
-        </section>
+              </Link>
+            );
+          })}
+        </div>
       </div>
     </>
   );

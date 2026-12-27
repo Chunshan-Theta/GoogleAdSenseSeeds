@@ -1,118 +1,54 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
-import { Trophy } from 'lucide-react';
-import type { LeaderboardEntry } from '../lib/types';
+import { Trophy, Clock } from 'lucide-react';
+import { SEED_GAMES } from '../lib/constants';
 import { SeoHead } from '../components/SeoHead';
 
-export default function LeaderboardPage() {
-  const [period, setPeriod] = useState<'today' | 'week' | 'all'>('all');
-  const [entries, setEntries] = useState<LeaderboardEntry[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    setLoading(true);
-    fetch(`/api/leaderboard?game=code-review&period=${period}`)
-      .then((r) => r.json())
-      .then((d) => setEntries(Array.isArray(d.entries) ? d.entries : []))
-      .catch(() => setEntries([]))
-      .finally(() => setLoading(false));
-  }, [period]);
-
+export default function LeaderboardIndexPage() {
   return (
     <>
       <SeoHead
-        title="Code Review 全球排行榜 | JobCraft 職感工坊"
-        description="查看軟體工程師 Code Review 職業體驗遊戲的今日、本週與總榜最高分紀錄。"
+        title="選擇遊戲排行榜 | JobCraft 職感工坊"
+        description="每個職業體驗遊戲都有獨立的排行榜，請選擇想查看的遊戲。"
         path="/leaderboard"
       />
       <div className="container" style={{ padding: '28px 20px 44px' }}>
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'flex-end',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: 12,
-            marginBottom: 20,
-          }}
-        >
-          <div>
-            <h1 className="game-title" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <Trophy size={30} style={{ color: 'var(--gold)' }} />
-              <span>軟體工程師：Code Review 排行榜</span>
-            </h1>
-            <p style={{ margin: '6px 0 0', color: 'var(--ink-secondary)' }}>
-              找對問題 +100 分（連擊加成），誤報 -50 分，重複留言 -30 分。
-            </p>
-          </div>
-          <Link href="/zh-hant/code-review" className="btn btn-primary">
-            立即挑戰
-          </Link>
-        </div>
+        <h1 className="game-title" style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
+          <Trophy size={28} style={{ color: 'var(--gold)' }} />
+          <span>選擇遊戲查看排行榜</span>
+        </h1>
+        <p style={{ margin: '0 0 22px', color: 'var(--ink-secondary)' }}>
+          每個遊戲的評分機制不同，排行榜皆依遊戲獨立計算與顯示。
+        </p>
 
-        <div className="card">
-          <div style={{ display: 'flex', gap: 6, marginBottom: 16 }}>
-            {[
-              { id: 'today', label: '今日' },
-              { id: 'week', label: '本週' },
-              { id: 'all', label: '總榜' },
-            ].map((p) => (
-              <button
-                key={p.id}
-                className={`btn btn-sm ${period === p.id ? 'btn-primary' : 'btn-secondary'}`}
-                onClick={() => setPeriod(p.id as 'today' | 'week' | 'all')}
-              >
-                {p.label}
-              </button>
-            ))}
-          </div>
-
-          {loading ? (
-            <p style={{ color: 'var(--ink-muted)' }}>載入排行榜中...</p>
-          ) : entries.length === 0 ? (
-            <p style={{ color: 'var(--ink-muted)' }}>目前沒有此區間的紀錄。</p>
-          ) : (
-            <div style={{ overflowX: 'auto' }}>
-              <table className="lb-table">
-                <thead>
-                  <tr>
-                    <th>名次</th>
-                    <th>玩家</th>
-                    <th>總分</th>
-                    <th>評級</th>
-                    <th>抓蟲數</th>
-                    <th>誤報</th>
-                    <th>重複</th>
-                    <th>提示</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {entries.map((e, i) => (
-                    <tr key={e.id}>
-                      <td>
-                        <span className={`lb-rank ${i < 3 ? `lb-rank-${i + 1}` : ''}`}>
-                          {i + 1}
-                        </span>
-                      </td>
-                      <td style={{ fontWeight: 700 }}>{e.playerName}</td>
-                      <td style={{ fontWeight: 900, color: 'var(--accent)' }}>{e.score}</td>
-                      <td>
-                        <span className="tag tag-gold">{e.rankGrade}</span>
-                      </td>
-                      <td>{e.issuesFound}</td>
-                      <td>{e.wrongCount}</td>
-                      <td>{e.duplicateCount}</td>
-                      <td>
-                        <span className={`tag ${e.usedHint ? 'tag-gold' : 'tag-jade'}`}>
-                          {e.usedHint ? '有使用' : '純靠實力'}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+        <div className="grid-games">
+          {SEED_GAMES.map((game) => (
+            <Link
+              key={game.id}
+              href={`/games/${game.slug}/leaderboard`}
+              className="game-card"
+            >
+              <div className="game-card-cover" style={{ background: game.coverGradient, height: 110, fontSize: '2.6rem' }}>
+                <span>{game.coverEmoji}</span>
+              </div>
+              <div className="game-card-body">
+                <h2 className="game-card-title">{game.title}</h2>
+                <div className="game-card-footer">
+                  <span>
+                    {game.status === 'coming-soon' ? (
+                      <>
+                        <Clock size={12} style={{ verticalAlign: 'middle', marginRight: 3 }} />
+                        籌備中
+                      </>
+                    ) : (
+                      '獨立排行榜'
+                    )}
+                  </span>
+                  <span>查看 →</span>
+                </div>
+              </div>
+            </Link>
+          ))}
         </div>
       </div>
     </>

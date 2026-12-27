@@ -7,8 +7,6 @@ import {
   LogOut,
   Menu,
   X,
-  Trophy,
-  Award,
   Briefcase,
   Globe,
 } from 'lucide-react';
@@ -26,8 +24,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
   const navItems = [
     { href: '/games', label: t.navGames, icon: Briefcase },
-    { href: '/leaderboard', label: t.navLeaderboard, icon: Trophy },
-    { href: '/achievements', label: t.navAchievements, icon: Award },
   ];
 
   const handleLocaleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -201,10 +197,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
           <div>
             <h4 style={{ margin: '0 0 10px', color: 'var(--ink)' }}>Explore</h4>
             <div style={{ display: 'grid', gap: 6 }}>
+              <Link href="/">{t.allGamesLink}</Link>
               <Link href="/zh-hant/code-review">{t.gameTitle}</Link>
-              <Link href="/games">{t.allGamesLink}</Link>
-              <Link href="/leaderboard">{t.navLeaderboard}</Link>
-              <Link href="/achievements">{t.navAchievements}</Link>
+              <Link href="/games/code-review/leaderboard">{t.navLeaderboard}</Link>
+              <Link href="/games/code-review/achievements">{t.navAchievements}</Link>
             </div>
           </div>
           <div>

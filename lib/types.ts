@@ -34,6 +34,7 @@ export interface CodeReviewChallenge {
 
 export interface Achievement {
   id: string;
+  gameSlug: string;
   tier: '銅' | '銀' | '金' | '傳奇';
   title: string;
   description: string;
